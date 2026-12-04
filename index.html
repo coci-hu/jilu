@@ -450,6 +450,52 @@
   .ending-actions .btn-primary{flex:2;background:#d8cbb4;color:#14110d;}
   .ending-actions .btn-ghost{flex:1;height:44px;border-color:#33383e;color:#9aa0a7;}
 
+  /* ---------- 报道拼版 ---------- */
+  .overlay.report{
+    z-index:78;background:#fff;color:#1a1a1a;padding:0;
+    display:flex;flex-direction:column;
+  }
+  #rpEditor,#rpPaperWrap{
+    display:flex;flex-direction:column;flex:1 1 auto;min-height:0;position:relative;
+  }
+  #rpPaperWrap{display:none;}
+  .rp-hint{
+    font-size:11px;line-height:1.85;color:#555;background:#fafafa;
+    border-left:2px solid #e6c96a;padding:8px 10px;border-radius:0 3px 3px 0;
+    margin:14px 0 0;letter-spacing:.01em;
+  }
+  .rp-label{font-size:10px;letter-spacing:.12em;color:#9b9b9b;margin:16px 0 8px;}
+  .rp-pool{display:flex;flex-wrap:wrap;gap:6px;}
+  .rp-chip{
+    font-family:var(--sans);font-size:10.5px;padding:5px 9px;border-radius:2px;
+    border:1px solid #dcdcdc;color:#333;cursor:pointer;transition:.2s;
+    background:linear-gradient(180deg,transparent 58%,rgba(255,226,122,.45) 58%);
+  }
+  .rp-chip:hover{border-color:#b03a2e;color:#b03a2e;}
+  .rp-chip.used{opacity:.35;text-decoration:line-through;pointer-events:none;background:#fff;}
+  .rp-slot{
+    display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed #e2e2e2;
+    padding:10px 2px;font-size:11.5px;line-height:1.75;color:#9b9b9b;
+  }
+  .rp-slot.filled{border-bottom:1px solid #ddd;color:#222;cursor:pointer;}
+  .rp-slot b{font-weight:600;color:#b03a2e;}
+  .rp-num{font-size:9.5px;color:#c0c0c0;letter-spacing:.08em;flex:0 0 auto;padding-top:2px;}
+  .rp-draft{border-top:1px solid #efefef;margin-top:16px;padding-top:2px;}
+  .rp-draft p{font-size:12.5px;line-height:1.95;color:#2b2b2b;margin:12px 0 0;text-align:justify;}
+  .rp-draft .lead{color:#777;}
+  .rp-cta{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:14px 18px 18px;background:#fff;border-top:1px solid #f0f0f0;}
+  .rp-cta .rp-count{text-align:center;font-size:9.5px;color:#9b9b9b;letter-spacing:.06em;margin-bottom:6px;}
+  .rp-cta button{
+    width:100%;height:43px;border:none;border-radius:6px;
+    background:#b03a2e;color:#fff;font-size:13px;letter-spacing:.12em;
+    cursor:pointer;font-family:var(--sans);transition:.2s;
+  }
+  .rp-cta button:disabled{background:#d9cfc9;cursor:default;}
+  .rp-final{
+    font-family:var(--serif);font-size:13px;letter-spacing:.1em;line-height:2;
+    color:#b03a2e;text-align:right;margin:18px 0 0;
+  }
+
   /* ---------- 微信消息列表 / 只读记录 ---------- */
   .wxhome,.wxlog{
     position:absolute;inset:0;z-index:60;display:none;flex-direction:column;
@@ -905,9 +951,52 @@
         <p class="ending-body" id="endBody"></p>
         <p class="ending-epilogue" id="endEpilogue"></p>
         <div class="ending-stats" id="endStats"></div>
+        <button class="btn-primary" id="endReport" type="button" style="display:none;background:#8f2f22;margin-bottom:9px;">整理证据，亲手发出报道</button>
         <div class="ending-actions">
           <button class="btn-primary" id="endRestart">重新开始</button>
           <button class="btn-ghost" id="endClues">备忘录</button>
+        </div>
+      </section>
+
+      <!-- 报道拼版 -->
+      <section class="overlay report" id="report">
+        <div id="rpEditor">
+          <div class="news-top">
+            <div class="news-brand">航天市本地新闻<span>待发稿</span></div>
+            <button class="news-memo" id="rpClose" type="button">‹ 返回</button>
+          </div>
+          <div class="news-scroll">
+            <span class="news-tag">待发稿</span>
+            <h1 class="news-h1">云顶火灾三年后：我重新核对了这些证据</h1>
+            <div class="news-byline">记者（匿名）・2026-12-04・待发稿</div>
+            <p class="rp-hint">从备忘录里挑证据，填进报道的四个位置。点已放入的证据可以取回。四条都齐了，由你亲手发出这篇报道。</p>
+            <p class="rp-label">你的证据</p>
+            <div class="rp-pool" id="rpPool"></div>
+            <div class="rp-slots" id="rpSlots"></div>
+            <div class="rp-draft" id="rpDraft"></div>
+          </div>
+          <div class="rp-cta">
+            <div class="rp-count" id="rpCount">已放入 0 / 4 条证据</div>
+            <button id="rpPublish" type="button" disabled>发出报道</button>
+          </div>
+        </div>
+        <div id="rpPaperWrap">
+          <div class="news-top">
+            <div class="news-brand">航天市本地新闻<span>已刊发</span></div>
+            <button class="news-memo" id="rpBack" type="button">‹ 返回</button>
+          </div>
+          <div class="news-scroll">
+            <span class="news-tag">深度</span>
+            <h1 class="news-h1">云顶火灾三年：那四十分钟，和一场被安排的火</h1>
+            <p class="news-sub">警方认定的纵火者已经病死在看守所。但记录里留下的东西，指向另一个人。</p>
+            <div class="news-byline">记者（匿名）・2026-12-04・调查报道</div>
+            <div class="news-body" id="rpPaperBody"></div>
+            <p class="rp-final">真相属于勇敢而善良的人。</p>
+            <div class="news-note">本报道为虚构作品情节，人物、地点、案件均属架空，与现实无关。</div>
+          </div>
+          <div class="rp-cta">
+            <button id="rpAgain" type="button">重新开始</button>
+          </div>
         </div>
       </section>
 
@@ -2526,6 +2615,7 @@
     $("endEpilogue").textContent = e.epilogue;
     $("endStats").innerHTML = "第 " + state.round + " 轮 · 记录 " + state.clues.length +
       " / " + CLUE_LIB.length + "（核心 " + coreCount() + " / " + CORE_CLUES.length + "）";
+    $("endReport").style.display = kind === "best" ? "block" : "none";
 
     if(kind === "interrupt"){
       quake();
@@ -2547,6 +2637,128 @@
       sbTime.textContent = "——:——";
       setTimeout(function(){ endingEl.classList.add("show"); }, 700);
     }
+  }
+
+  /* ================= 报道拼版 ================= */
+  var RP_SLOTS = [
+    { label: "起因：他为什么要放这场火", accept: ["争执记录", "监护托付", "癌症", "投诉太多"] },
+    { label: "交易：钱是怎么过去的", accept: ["八万转账", "旧手机"] },
+    { label: "现场：起火那晚他在哪里", accept: ["未接来电", "楼下的人"] },
+    { label: "隐情：他想盖住什么", accept: ["怀孕", "离婚协议", "镇魂", "山庙封井", "做法事", "空置住宅"] }
+  ];
+  var rpPicked = [null, null, null, null];
+
+  function clueDesc(name){
+    for(var i = 0; i < CLUE_LIB.length; i++){
+      if(CLUE_LIB[i].name === name) return CLUE_LIB[i].desc;
+    }
+    return name;
+  }
+  function rpSlotOf(name){
+    for(var i = 0; i < RP_SLOTS.length; i++){
+      if(RP_SLOTS[i].accept.indexOf(name) > -1) return i;
+    }
+    return -1;
+  }
+  function renderReport(){
+    var pool = $("rpPool");
+    pool.innerHTML = "";
+    state.clues.filter(function(n){ return rpSlotOf(n) > -1; }).forEach(function(name){
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "rp-chip" + (rpPicked.indexOf(name) > -1 ? " used" : "");
+      chip.textContent = name;
+      chip.addEventListener("click", function(){ rpPlace(name); });
+      pool.appendChild(chip);
+    });
+
+    var slots = $("rpSlots");
+    slots.innerHTML = "";
+    RP_SLOTS.forEach(function(slot, i){
+      var d = document.createElement("div");
+      d.className = "rp-slot" + (rpPicked[i] ? " filled" : "");
+      var num = document.createElement("span");
+      num.className = "rp-num";
+      num.textContent = "0" + (i + 1);
+      var body = document.createElement("span");
+      if(rpPicked[i]){
+        var b = document.createElement("b");
+        b.textContent = slot.label;
+        body.appendChild(b);
+        body.appendChild(document.createTextNode("｜" + rpPicked[i]));
+        d.addEventListener("click", function(){ rpPicked[i] = null; renderReport(); });
+      }else{
+        body.textContent = slot.label + "｜待放入证据";
+      }
+      d.appendChild(num);
+      d.appendChild(body);
+      slots.appendChild(d);
+    });
+
+    var n = rpPicked.filter(function(x){ return x; }).length;
+    $("rpCount").textContent = "已放入 " + n + " / 4 条证据";
+    $("rpPublish").disabled = n !== 4;
+
+    var draft = $("rpDraft");
+    draft.innerHTML = "";
+    var lead = document.createElement("p");
+    lead.className = "lead";
+    lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，母女二人遇难。保安被判纵火，两年后病死在看守所。案子结了。三年后，我把手里的记录重新排了一遍。";
+    draft.appendChild(lead);
+    RP_SLOTS.forEach(function(slot, i){
+      if(!rpPicked[i]) return;
+      var p = document.createElement("p");
+      var b = document.createElement("b");
+      b.textContent = slot.label.split("：")[0] + "。";
+      p.appendChild(b);
+      p.appendChild(document.createTextNode(clueDesc(rpPicked[i])));
+      draft.appendChild(p);
+    });
+  }
+  function rpPlace(name){
+    var i = rpSlotOf(name);
+    if(i < 0 || rpPicked.indexOf(name) > -1) return;
+    if(rpPicked[i]){ toast("这个位置已经有证据了，点它可取回"); return; }
+    rpPicked[i] = name;
+    renderReport();
+  }
+  function openReport(){
+    rpPicked = [null, null, null, null];
+    $("rpEditor").style.display = "";
+    $("rpPaperWrap").style.display = "none";
+    $("rpPublish").textContent = "发出报道";
+    $("rpPublish").disabled = true;
+    renderReport();
+    $("report").classList.add("show");
+    $("report").scrollTop = 0;
+  }
+  function publishReport(){
+    if(rpPicked.filter(function(x){ return x; }).length !== 4) return;
+    var btn = $("rpPublish");
+    btn.disabled = true;
+    btn.textContent = "发送中…";
+    setTimeout(function(){
+      var body = $("rpPaperBody");
+      body.innerHTML = "";
+      var lead = document.createElement("p");
+      lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，母女二人遇难。警方认定系保安纵火，保安被判七年，两年后病死在看守所。案子结了，赔偿也执行了。可记录里有些东西，对不上。";
+      body.appendChild(lead);
+      RP_SLOTS.forEach(function(slot, i){
+        var p = document.createElement("p");
+        var b = document.createElement("b");
+        b.textContent = slot.label.split("：")[0] + "。";
+        p.appendChild(b);
+        p.appendChild(document.createTextNode(clueDesc(rpPicked[i])));
+        body.appendChild(p);
+      });
+      var p2 = document.createElement("p");
+      p2.textContent = "那不是一场意外，是一场被耐心安排的火。有人把别人的绝境当成工具，把沉默当成同意，又在三年里一遍遍告诉所有人他有多痛。证据不会替谁撒谎。";
+      body.appendChild(p2);
+      $("rpEditor").style.display = "none";
+      $("rpPaperWrap").style.display = "flex";
+      $("report").scrollTop = 0;
+      btn.textContent = "发出报道";
+    }, 1000);
   }
 
   /* ================= 开局 ================= */
@@ -2620,6 +2832,7 @@
     closeWxHome();
     menuEl.classList.remove("show");
     endingEl.classList.remove("show");
+    $("report").classList.remove("show");
     introEl.classList.remove("show");
     $("news").classList.remove("show");
     closeArticle();
@@ -2674,6 +2887,11 @@
   });
   $("endRestart").addEventListener("click", restart);
   $("endClues").addEventListener("click", openSheet);
+  $("endReport").addEventListener("click", openReport);
+  $("rpClose").addEventListener("click", function(){ $("report").classList.remove("show"); });
+  $("rpPublish").addEventListener("click", publishReport);
+  $("rpAgain").addEventListener("click", function(){ $("report").classList.remove("show"); restart(); });
+  $("rpBack").addEventListener("click", function(){ $("report").classList.remove("show"); });
   $("freqAccept").addEventListener("click", function(){ SFX.click(); acceptStranger(false); });
   $("freqDeny").addEventListener("click", function(){
     SFX.sting();
