@@ -982,16 +982,16 @@
         </div>
         <div id="rpPaperWrap">
           <div class="news-top">
-            <div class="news-brand">航天市本地新闻<span>已刊发</span></div>
+            <div class="news-brand">航天市本地新闻<span id="rpBrandState">已刊发</span></div>
             <button class="news-memo" id="rpBack" type="button">‹ 返回</button>
           </div>
           <div class="news-scroll">
-            <span class="news-tag">深度</span>
-            <h1 class="news-h1">云顶火灾三年：那四十分钟，和一场被安排的火</h1>
-            <p class="news-sub">警方认定的纵火者已经病死在看守所。但记录里留下的东西，指向另一个人。</p>
+            <span class="news-tag" id="rpTag">深度</span>
+            <h1 class="news-h1" id="rpTitle">云顶火灾三年：那四十分钟，和一场被安排的火</h1>
+            <p class="news-sub" id="rpSub">警方认定的纵火者已经病死在看守所。但记录里留下的东西，指向另一个人。</p>
             <div class="news-byline">记者（匿名）・2026-12-04・调查报道</div>
             <div class="news-body" id="rpPaperBody"></div>
-            <p class="rp-final">真相属于勇敢而善良的人。</p>
+            <p class="rp-final" id="rpFinal">真相属于勇敢而善良的人。</p>
             <div class="news-note">本报道为虚构作品情节，人物、地点、案件均属架空，与现实无关。</div>
           </div>
           <div class="rp-cta">
@@ -2719,7 +2719,7 @@
 
     var n = rpPicked.filter(function(x){ return x; }).length;
     $("rpCount").textContent = activeTotal
-      ? "已放入 " + n + " / " + activeTotal + " 条证据"
+      ? ("已放入 " + n + " / " + activeTotal + " 条证据" + (activeTotal < 3 ? " · 证据偏少，发出去也不会有人信" : ""))
       : "暂无可用于成稿的证据";
     $("rpPublish").disabled = activeTotal === 0 || n !== activeTotal;
 
@@ -2768,21 +2768,43 @@
     setTimeout(function(){
       var body = $("rpPaperBody");
       body.innerHTML = "";
-      var lead = document.createElement("p");
-      lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，遇难的是男主人当时的妻子和女儿。警方认定纵火者是小区保安张德海，判七年，两年后病死在看守所。案子结了，赔偿也执行了。可记录里有些东西，对不上。";
-      body.appendChild(lead);
-      RP_SLOTS.forEach(function(slot, i){
-        if(!rpPicked[i]) return;
-        var p = document.createElement("p");
-        var b = document.createElement("b");
-        b.textContent = slot.label.split("：")[0] + "。";
-        p.appendChild(b);
-        p.appendChild(document.createTextNode(articleText(rpPicked[i])));
-        body.appendChild(p);
-      });
-      var p2 = document.createElement("p");
-      p2.textContent = "那不是一场意外，是一场被耐心安排的火。有人把别人的绝境当成工具，把沉默当成同意，又在三年里一遍遍告诉所有人他有多痛。证据不会替谁撒谎。";
-      body.appendChild(p2);
+      if(filled < 3){
+        $("rpBrandState").textContent = "未刊发";
+        $("rpTag").textContent = "退稿";
+        $("rpTitle").textContent = "一份潦草的报道，没有人会相信";
+        $("rpSub").textContent = "你只带回了 " + filled + " 条记录。编辑看了两行，就把稿子推了回来。";
+        var r1 = document.createElement("p");
+        r1.textContent = "时间线是断的，人名对不上，最关键的地方没有证据，只能靠猜。你把几条零散的记录拼成一篇报道，读起来像一个急着交稿的人。";
+        body.appendChild(r1);
+        var r2 = document.createElement("p");
+        r2.textContent = "编辑只说了一句：不合格的记者，才会这样交稿。潦草完成的报道，没有人会相信。";
+        body.appendChild(r2);
+        var r3 = document.createElement("p");
+        r3.textContent = "要让人相信，先把证据找齐。真相不会因为你写得快，就站到你这边。";
+        body.appendChild(r3);
+        $("rpFinal").textContent = "不合格的记者，写不出让人相信的报道。";
+      }else{
+        $("rpBrandState").textContent = "已刊发";
+        $("rpTag").textContent = "深度";
+        $("rpTitle").textContent = "云顶火灾三年：那四十分钟，和一场被安排的火";
+        $("rpSub").textContent = "警方认定的纵火者已经病死在看守所。但记录里留下的东西，指向另一个人。";
+        $("rpFinal").textContent = "真相属于勇敢而善良的人。";
+        var lead = document.createElement("p");
+        lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，遇难的是男主人当时的妻子和女儿。警方认定纵火者是小区保安张德海，判七年，两年后病死在看守所。案子结了，赔偿也执行了。可记录里有些东西，对不上。";
+        body.appendChild(lead);
+        RP_SLOTS.forEach(function(slot, i){
+          if(!rpPicked[i]) return;
+          var p = document.createElement("p");
+          var b = document.createElement("b");
+          b.textContent = slot.label.split("：")[0] + "。";
+          p.appendChild(b);
+          p.appendChild(document.createTextNode(articleText(rpPicked[i])));
+          body.appendChild(p);
+        });
+        var p2 = document.createElement("p");
+        p2.textContent = "那不是一场意外，是一场被耐心安排的火。有人把别人的绝境当成工具，把沉默当成同意，又在三年里一遍遍告诉所有人他有多痛。证据不会替谁撒谎。";
+        body.appendChild(p2);
+      }
       $("rpEditor").style.display = "none";
       $("rpPaperWrap").style.display = "flex";
       $("report").scrollTop = 0;
