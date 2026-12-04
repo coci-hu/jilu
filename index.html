@@ -1444,7 +1444,7 @@
     if(!name) return;
     if(newsEvidence.indexOf(name) > -1){ toast("已在备忘录中"); return; }
     newsEvidence.push(name);
-    state.clues = newsEvidence.slice();
+    if(state.clues.indexOf(name) < 0) state.clues.push(name);
     try{ sessionStorage.setItem(NEWS_KEY, JSON.stringify(newsEvidence)); }catch(e){}
     var el = document.querySelector('#news .ev[data-ev="' + name + '"]');
     if(el) el.classList.add("got");
@@ -2800,6 +2800,7 @@
       if(tip) tip.textContent = "上次的采访还没结束。准备好之后，点「老婆孩子在天堂」，可以接着问下去。";
     }
     syncNewsMarks();
+    $("news").classList.add("show");
   })();
 
 })();
