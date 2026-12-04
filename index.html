@@ -2615,7 +2615,10 @@
     $("endEpilogue").textContent = e.epilogue;
     $("endStats").innerHTML = "第 " + state.round + " 轮 · 记录 " + state.clues.length +
       " / " + CLUE_LIB.length + "（核心 " + coreCount() + " / " + CORE_CLUES.length + "）";
-    $("endReport").style.display = kind === "best" ? "block" : "none";
+    var rpReady = RP_SLOTS.every(function(slot){
+      return state.clues.some(function(n){ return slot.accept.indexOf(n) > -1; });
+    });
+    $("endReport").style.display = rpReady ? "block" : "none";
 
     if(kind === "interrupt"){
       quake();
