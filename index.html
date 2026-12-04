@@ -2654,6 +2654,18 @@
     }
     return name;
   }
+  var ARTICLE_TEXT = {
+    "争执记录": "遇难的女主人曾扬言把投诉递到物业，开除保安张德海。张德海当场脸色发白，回了一句「你这是要逼死我」。",
+    "投诉太多": "投诉累积太多，物业在12月1日晚上通知保安张德海当月离岗。不是为他身体，是实在留不住了。",
+    "监护托付": "出事前两周，男主人曾在车库拦下保安张德海，替孩子道歉，又提起自己撑不到年底、孩子没人管。",
+    "癌症": "保安张德海已患癌症，物业在12月1日晚上通知他当月离岗。",
+    "八万转账": "起火前十二天，男主人给保安张德海转了八万。附言只有两个字：治病。没有借条，也没有还款记录。",
+    "旧手机": "旧手机压在纸箱最底下。里面是男主人和珊珊商量纵火的聊天，以及转给保安张德海的八万块钱。",
+    "离婚协议": "遇难的女主人已经拟好离婚协议，准备带孩子离开。协议藏在孩子的画箱最下面。"
+  };
+  function articleText(name){
+    return ARTICLE_TEXT[name] || clueDesc(name);
+  }
   function rpSlotOf(name){
     for(var i = 0; i < RP_SLOTS.length; i++){
       if(RP_SLOTS[i].accept.indexOf(name) > -1) return i;
@@ -2715,7 +2727,7 @@
     draft.innerHTML = "";
     var lead = document.createElement("p");
     lead.className = "lead";
-    lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，母女二人遇难。保安被判纵火，两年后病死在看守所。案子结了。三年后，我把手里的记录重新排了一遍。";
+    lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，遇难的是男主人当时的妻子和女儿。警方认定纵火者是小区保安张德海，判七年，两年后病死在看守所。案子结了。三年后，我把手里的记录重新排了一遍。";
     draft.appendChild(lead);
     RP_SLOTS.forEach(function(slot, i){
       if(!rpPicked[i]) return;
@@ -2723,7 +2735,7 @@
       var b = document.createElement("b");
       b.textContent = slot.label.split("：")[0] + "。";
       p.appendChild(b);
-      p.appendChild(document.createTextNode(clueDesc(rpPicked[i])));
+      p.appendChild(document.createTextNode(articleText(rpPicked[i])));
       draft.appendChild(p);
     });
   }
@@ -2757,7 +2769,7 @@
       var body = $("rpPaperBody");
       body.innerHTML = "";
       var lead = document.createElement("p");
-      lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，母女二人遇难。警方认定系保安纵火，保安被判七年，两年后病死在看守所。案子结了，赔偿也执行了。可记录里有些东西，对不上。";
+      lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，遇难的是男主人当时的妻子和女儿。警方认定纵火者是小区保安张德海，判七年，两年后病死在看守所。案子结了，赔偿也执行了。可记录里有些东西，对不上。";
       body.appendChild(lead);
       RP_SLOTS.forEach(function(slot, i){
         if(!rpPicked[i]) return;
@@ -2765,7 +2777,7 @@
         var b = document.createElement("b");
         b.textContent = slot.label.split("：")[0] + "。";
         p.appendChild(b);
-        p.appendChild(document.createTextNode(clueDesc(rpPicked[i])));
+        p.appendChild(document.createTextNode(articleText(rpPicked[i])));
         body.appendChild(p);
       });
       var p2 = document.createElement("p");
