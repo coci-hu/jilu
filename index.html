@@ -1222,19 +1222,19 @@
       var p = list[i];
       if(p.t === "me"){
         addPlayerMsg(p.text);
-        await wait(p.wait || 650);
+        await wait(Math.round((p.wait || 650) * 1.3));
       }else if(p.t === "img"){
         await addPlayerImage(p.src, p.cap);
-        await wait(p.wait || 450);
+        await wait(Math.round((p.wait || 450) * 1.3));
       }else if(p.t === "npc"){
         await npcSay(p.text);
-        await wait(p.wait || 600);
+        await wait(Math.round((p.wait || 600) * 1.3));
       }else if(p.t === "sys"){
         addSystem(p.text, p.tone || "note");
-        await wait(p.wait || 750);
+        await wait(Math.round((p.wait || 750) * 1.3));
       }
     }
-    await wait(260);
+    await wait(360);
   }
   function typeText(el, text, speed){
     return new Promise(function(resolve){
@@ -1279,11 +1279,11 @@
     if(!opts.fast){
       bubble.className = "bubble typing-bubble";
       bubble.innerHTML = '<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
-      await wait(520 + Math.min(950, text.length * 8));
+      await wait(720 + Math.min(1300, text.length * 11));
       bubble.className = "bubble";
       bubble.innerHTML = "";
     }
-    await typeText(bubble, text, opts.fast ? 15 : 16);
+    await typeText(bubble, text, opts.fast ? 21 : 26);
     setHeadStatus("on");
     return bubble;
   }
