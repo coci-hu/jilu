@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="780" viewBox="0 0 560 780">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d292f"/>
+      <stop offset="0.5" stop-color="#131b1f"/>
+      <stop offset="1" stop-color="#0a0f12"/>
+    </linearGradient>
+    <linearGradient id="photoBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9d7d0"/>
+      <stop offset="1" stop-color="#a9a7a0"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f6a63"/>
+      <stop offset="1" stop-color="#3a3733"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="softer"><feGaussianBlur stdDeviation="3.2"/></filter>
+  </defs>
+
+  <rect width="560" height="780" fill="#0b0e10"/>
+  <rect x="8" y="8" width="544" height="764" rx="26" fill="#080b0d" opacity="0.9"/>
+
+  <g transform="translate(40,32)">
+    <rect width="480" height="700" rx="22" fill="url(#card)" stroke="#33434c" stroke-width="1.5"/>
+    <rect x="0" y="0" width="480" height="700" rx="22" fill="url(#card)" opacity="0.001"/>
+
+    <rect x="195" y="26" width="90" height="14" rx="7" fill="#05080a"/>
+    <rect x="195" y="28" width="90" height="5" rx="2.5" fill="#26343c"/>
+
+    <text x="40" y="108" font-family="Songti SC, SimSun, serif" font-size="40" fill="#e8e2d4" letter-spacing="6">丽人会所</text>
+    <text x="42" y="134" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c9a45c" letter-spacing="5">LIREN BEAUTY CLUB</text>
+    <rect x="40" y="148" width="400" height="1" fill="#33434c"/>
+
+    <rect x="40" y="176" width="168" height="212" rx="10" fill="url(#photoBg)"/>
+    <g filter="url(#soft)">
+      <ellipse cx="124" cy="252" rx="40" ry="48" fill="url(#body)"/>
+      <path d="M124 300 C 78 306 58 344 54 388 L 194 388 C 190 344 170 306 124 300 Z" fill="url(#body)"/>
+      <path d="M88 236 C 88 206 104 190 124 190 C 144 190 160 206 160 236 C 160 252 152 262 146 266 C 140 250 134 244 128 242 C 116 246 104 254 98 266 C 92 262 88 252 88 236 Z" fill="#2f2b27"/>
+    </g>
+    <rect x="40" y="176" width="168" height="212" rx="10" fill="none" stroke="#5c666b" stroke-width="1"/>
+    <text x="40" y="410" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6f7d84" letter-spacing="2">NO. LR-0387</text>
+
+    <text x="240" y="206" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#7c8a90" letter-spacing="3">姓　名</text>
+    <text x="240" y="238" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#ded8ca" letter-spacing="4">山本</text>
+    <text x="240" y="266" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#7c8a90" letter-spacing="3">部　门</text>
+    <text x="240" y="290" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#ded8ca" letter-spacing="3">技师部</text>
+    <text x="240" y="330" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#7c8a90" letter-spacing="3">工　号</text>
+    <text x="240" y="354" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#ded8ca" letter-spacing="4">0387</text>
+
+    <g opacity="0.16">
+      <text x="40" y="560" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="bold" fill="#c9a45c" letter-spacing="10">STAFF</text>
+    </g>
+
+    <rect x="40" y="600" width="400" height="1" fill="#33434c"/>
+    <text x="40" y="630" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11" fill="#6f7d84" letter-spacing="2">此卡仅限本人使用，转借无效。</text>
+    <text x="40" y="652" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11" fill="#6f7d84" letter-spacing="2">离职时须交回前台。</text>
+  </g>
+
+  <rect width="560" height="780" fill="none"/>
+</svg>

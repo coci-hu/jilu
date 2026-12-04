@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>记录</title>
+<style>
+  :root{
+    --wx-green:#07c160;
+    --wx-bg:#ededed;
+    --wx-nav:#ededed;
+    --wx-line:#d6d6d6;
+    --wx-text:#191919;
+    --wx-sub:#a3a3a3;
+    --wx-bubble:#ffffff;
+    --wx-bubble-text:#1a1a1a;
+    --wx-me:#95ec69;
+    --wx-me-text:#111111;
+    --wx-input:#f7f7f7;
+    --wx-field:#ffffff;
+    --serif:"Songti SC","Noto Serif SC",STSong,"SimSun",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;background:#08090a;color:#ddd;
+    font-family:var(--sans);
+    display:grid;place-items:center;min-height:100dvh;overflow:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(60% 45% at 50% 30%, rgba(110,130,140,.07), transparent 70%),
+      radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,.8) 100%);
+  }
+  .stage{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100dvh;padding:16px;overflow:hidden;}
+
+  .phone{
+    position:relative;
+    width:min(392px, calc(100vw - 32px));
+    height:min(846px, calc(100dvh - 32px));
+    padding:11px;border-radius:56px;
+    background:linear-gradient(155deg,#3a3d41 0%,#0d0e10 14%,#16181b 46%,#090a0b 78%,#2e3135 100%);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.08),
+      0 40px 90px rgba(0,0,0,.9),
+      inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .phone.quake{animation:quake .62s cubic-bezier(.36,.07,.19,.97) both;}
+  .side-btn{position:absolute;width:2px;background:#1c1f23;border-radius:2px;}
+  .side-btn.b1{top:150px;left:-2px;height:34px;}
+  .side-btn.b2{top:206px;left:-2px;height:58px;}
+  .side-btn.b3{top:280px;left:-2px;height:58px;}
+  .side-btn.b4{top:210px;right:-2px;height:86px;}
+
+  .screen{
+    position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;
+    overflow:clip;
+    display:flex;flex-direction:column;isolation:isolate;
+    background:var(--wx-bg);
+    --wx-bg:#ededed; --wx-nav:#ededed; --wx-line:#d6d6d6;
+    --wx-text:#191919; --wx-sub:#a3a3a3;
+    --wx-bubble:#ffffff; --wx-bubble-text:#1a1a1a;
+    --wx-me:#95ec69; --wx-me-text:#111111;
+    --wx-input:#f7f7f7; --wx-field:#ffffff;
+    transition:background 1.3s ease;
+  }
+  .notch{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:118px;height:26px;background:#000;border-radius:0 0 15px 15px;z-index:75;
+  }
+  .notch::after{
+    content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);
+    width:44px;height:4px;border-radius:4px;background:#1a1c1f;
+  }
+
+  /* ---------- 状态栏 ---------- */
+  .statusbar{
+    flex:0 0 auto;height:44px;padding:14px 22px 0;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;font-weight:600;color:var(--wx-text);
+    background:var(--wx-nav);position:relative;z-index:65;
+    transition:background 1.3s,color 1.3s;
+  }
+  #sbTime{font-variant-numeric:tabular-nums;}
+  #sbTime.glitch{color:#c0392b;animation:glitch .8s steps(2) 2;}
+  .sb-right{display:flex;align-items:center;gap:6px;}
+  .sb-bars{display:flex;align-items:flex-end;gap:1.5px;height:9px;}
+  .sb-bars i{display:block;width:2.5px;background:currentColor;border-radius:1px;}
+  .sb-bars i:nth-child(1){height:3px;} .sb-bars i:nth-child(2){height:5px;}
+  .sb-bars i:nth-child(3){height:7px;} .sb-bars i:nth-child(4){height:9px;opacity:.4;}
+  .battery{width:19px;height:9px;border:1px solid currentColor;border-radius:2.5px;padding:1px;position:relative;opacity:.9;}
+  .battery::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:1.5px;height:4px;background:currentColor;border-radius:0 1px 1px 0;}
+  .battery i{display:block;height:100%;width:64%;background:currentColor;border-radius:1px;}
+
+  /* ---------- 微信导航栏 ---------- */
+  .navbar{
+    flex:0 0 auto;height:50px;display:flex;align-items:center;
+    padding:0 6px;background:var(--wx-nav);
+    border-bottom:1px solid var(--wx-line);
+    position:relative;z-index:19;
+    transition:background 1.3s,border-color 1.3s;
+  }
+  .nav-back,.nav-more{
+    width:40px;height:40px;border:none;background:transparent;cursor:pointer;
+    color:var(--wx-text);font-family:var(--sans);
+    display:grid;place-items:center;border-radius:6px;transition:.2s;
+  }
+  .nav-back{font-size:27px;font-weight:300;line-height:1;}
+  .nav-more{font-size:16px;letter-spacing:1px;}
+  .nav-back:hover,.nav-more:hover{background:rgba(0,0,0,.05);}
+  .nav-sound{
+    width:34px;height:40px;border:none;background:transparent;cursor:pointer;
+    color:var(--wx-text);font-family:var(--sans);font-size:12px;font-weight:600;
+    display:grid;place-items:center;border-radius:6px;transition:.2s;
+  }
+  .nav-sound:hover{background:rgba(0,0,0,.05);}
+  .nav-sound svg{width:19px;height:19px;display:block;}
+  .nav-sound.muted{opacity:.42;}
+  .vol-pop{
+    position:absolute;top:46px;right:8px;z-index:90;display:none;
+    align-items:center;gap:8px;padding:9px 11px;border-radius:10px;
+    background:rgba(255,255,255,.98);box-shadow:0 10px 30px rgba(0,0,0,.18);
+    border:1px solid rgba(0,0,0,.06);
+  }
+  .vol-pop.show{display:flex;}
+  .vol-mute{
+    border:none;border-radius:5px;padding:5px 9px;font-size:11px;font-family:var(--sans);
+    background:#eee;color:#333;cursor:pointer;white-space:nowrap;
+  }
+  .vol-mute.on{background:#b03a2e;color:#fff;}
+  .vol-pop input[type=range]{width:92px;accent-color:#07c160;cursor:pointer;}
+  .vol-val{font-size:10px;color:#888;width:20px;text-align:right;font-variant-numeric:tabular-nums;}
+  .nav-title{flex:1;min-width:0;text-align:center;line-height:1.15;}
+  .nav-name{
+    font-size:15px;font-weight:600;color:var(--wx-text);letter-spacing:.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .nav-status{
+    font-size:9.5px;color:var(--wx-sub);margin-top:2px;height:11px;
+    letter-spacing:.02em;white-space:nowrap;overflow:hidden;
+  }
+  .nav-status.typing{color:#b07a6a;}
+
+  /* ---------- 聊天区 ---------- */
+  .chat{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:14px 12px 8px;display:flex;flex-direction:column;gap:9px;
+    background:var(--wx-bg);scrollbar-width:none;
+    transition:background 1.3s;
+    position:relative;
+  }
+  .chat::-webkit-scrollbar{width:0;height:0;}
+  .time-div{align-self:center;font-size:10.5px;color:var(--wx-sub);padding:3px 6px;letter-spacing:.02em;}
+  .sys{
+    align-self:center;max-width:90%;text-align:center;
+    font-size:10.5px;line-height:1.6;color:var(--wx-sub);
+    padding:2px 7px;border-radius:3px;background:rgba(0,0,0,.045);
+    transition:.4s;white-space:pre-wrap;word-break:break-word;
+  }
+  .sys.warn{color:#a6705f;background:rgba(150,50,30,.08);}
+  .sys.clue-line{color:#7a6a3a;background:rgba(255,226,122,.18);}
+  .sys.note{
+    align-self:center;max-width:94%;text-align:left;
+    color:#8d8d88;background:rgba(0,0,0,.035);
+    border-left:2px solid rgba(0,0,0,.12);border-radius:0 3px 3px 0;
+    padding:5px 9px;font-size:10px;line-height:1.7;letter-spacing:.02em;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .msg{display:flex;align-items:flex-start;gap:8px;max-width:100%;animation:rise .3s ease both;}
+  .msg.npc{align-self:flex-start;}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse;}
+  .wx-avatar{
+    width:36px;height:36px;border-radius:4px;flex:0 0 auto;overflow:hidden;position:relative;
+    box-shadow:0 1px 3px rgba(0,0,0,.12);
+  }
+  .wx-avatar.npc{
+    background:
+      radial-gradient(circle at 36% 28%, rgba(255,220,180,.6), rgba(150,100,70,.18) 36%, transparent 60%),
+      radial-gradient(circle at 64% 76%, rgba(110,66,44,.4), transparent 62%),
+      linear-gradient(160deg,#332821,#14100d 74%);
+  }
+  .wx-avatar.npc::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 46%, transparent 30%, rgba(0,0,0,.5) 100%);
+  }
+  .wx-avatar.me{
+    background:
+      radial-gradient(circle at 60% 35%, rgba(200,220,230,.35), transparent 60%),
+      linear-gradient(160deg,#3a444c,#1a2024 78%);
+  }
+  .bubble{
+    position:relative;max-width:calc(100% - 54px);
+    padding:9px 11px;border-radius:5px;
+    background:var(--wx-bubble);color:var(--wx-bubble-text);
+    font-size:13.5px;line-height:1.68;letter-spacing:.012em;
+    white-space:pre-wrap;word-break:break-word;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+    transition:background 1.3s,color 1.3s;
+  }
+  .msg.npc .bubble::before{
+    content:"";position:absolute;left:-5px;top:12px;
+    border:5px solid transparent;border-right-color:var(--wx-bubble);border-left:0;
+    transition:border-color 1.3s;
+  }
+  .msg.me .bubble{background:var(--wx-me);color:var(--wx-me-text);}
+  .msg.me .bubble::after{
+    content:"";position:absolute;right:-5px;top:12px;
+    border:5px solid transparent;border-left-color:var(--wx-me);border-right:0;
+    transition:border-color 1.3s;
+  }
+  .typing-bubble{display:flex;gap:4px;align-items:center;padding:13px 13px;}
+  .tdot{width:5px;height:5px;border-radius:50%;background:#9a9a9a;animation:dot 1.2s infinite ease-in-out;}
+  .tdot:nth-child(2){animation-delay:.16s;} .tdot:nth-child(3){animation-delay:.32s;}
+  .cursor{display:inline-block;width:1px;height:1em;background:currentColor;vertical-align:-2px;margin-left:1px;opacity:.6;animation:blink 1s steps(1) infinite;}
+
+  /* ---------- 选项 / 输入 ---------- */
+  .composer{flex:0 0 auto;background:var(--wx-input);transition:background 1.3s;position:relative;z-index:12;}
+  .opt-panel{display:none;padding:8px 10px 2px;border-top:1px solid var(--wx-line);}
+  .opt-panel.show{display:block;}
+  .opt-hint{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:9.5px;color:var(--wx-sub);margin:0 2px 6px;letter-spacing:.04em;
+  }
+  .opt-hint b{font-weight:400;color:var(--wx-sub);}
+  .opt{
+    display:block;width:100%;text-align:left;
+    padding:9px 11px;margin-bottom:6px;border-radius:6px;
+    background:var(--wx-bubble);border:1px solid rgba(0,0,0,.045);
+    color:var(--wx-bubble-text);font-family:var(--sans);
+    font-size:12.6px;line-height:1.52;letter-spacing:.008em;cursor:pointer;
+    transition:background .15s,border-color .15s,transform .15s;
+  }
+  .opt:active{transform:scale(.994);background:rgba(0,0,0,.03);}
+  .opt.locked{opacity:.42;cursor:not-allowed;}
+  .opt.locked .opt-note{display:block;margin-top:3px;font-size:9.5px;color:#a6705f;}
+  .opt-note{display:none;}
+  .inputbar{
+    height:50px;display:flex;align-items:center;gap:7px;padding:0 10px;
+    background:var(--wx-input);border-top:1px solid var(--wx-line);
+    transition:background 1.3s,border-color 1.3s;
+  }
+  .ib-icon{width:27px;height:34px;display:grid;place-items:center;color:var(--wx-text);font-size:17px;opacity:.72;flex:0 0 auto;}
+  .ib-field{
+    flex:1;height:34px;background:var(--wx-field);border-radius:4px;
+    display:flex;align-items:center;padding:0 10px;
+    font-size:11.5px;color:var(--wx-sub);letter-spacing:.02em;cursor:pointer;
+    transition:background 1.3s;
+  }
+  .home-bar{height:16px;display:grid;place-items:center;background:var(--wx-input);transition:background 1.3s;}
+  .home-bar i{width:104px;height:3.5px;border-radius:3px;background:#2b2f34;display:block;opacity:.55;}
+
+  /* ---------- 微信 ··· 菜单 ---------- */
+  .menu{
+    position:absolute;top:96px;right:12px;z-index:46;
+    min-width:132px;padding:4px;border-radius:7px;
+    background:#2c2c2e;box-shadow:0 10px 30px rgba(0,0,0,.45);
+    opacity:0;transform:translateY(-4px) scale(.98);pointer-events:none;
+    transition:.16s;
+  }
+  .menu.show{opacity:1;transform:none;pointer-events:auto;}
+  .menu::before{
+    content:"";position:absolute;top:-5px;right:16px;
+    border:5px solid transparent;border-bottom-color:#2c2c2e;border-top:0;
+  }
+  .menu button{
+    display:block;width:100%;text-align:left;background:none;border:0;
+    color:#f0f0f0;font-size:12.5px;padding:9px 13px;border-radius:4px;
+    cursor:pointer;font-family:var(--sans);letter-spacing:.02em;
+  }
+  .menu button:hover{background:rgba(255,255,255,.09);}
+
+  /* ---------- 记录本 ---------- */
+  .sheet-mask{
+    position:absolute;inset:0;z-index:78;background:rgba(0,0,0,.35);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .sheet-mask.open{opacity:1;pointer-events:auto;}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:79;
+    max-height:56%;display:none;flex-direction:column;
+    background:var(--wx-bg);border-radius:12px 12px 0 0;
+    padding:7px 14px 14px;
+    transform:translateY(100%);
+    box-shadow:0 -12px 34px rgba(0,0,0,.22);
+  }
+  .sheet.open{display:flex;transform:translateY(0);animation:sheetUp .28s cubic-bezier(.2,.8,.2,1);}
+  .sheet-grip{width:34px;height:3px;border-radius:3px;background:rgba(0,0,0,.15);margin:1px auto 9px;}
+  .sheet-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1px;}
+  .sheet-title{font-size:13px;font-weight:600;color:var(--wx-text);letter-spacing:.04em;}
+  .sheet-count{font-size:10px;color:var(--wx-sub);}
+  .sheet-sub{font-size:9.5px;color:var(--wx-sub);margin:2px 0 6px;letter-spacing:.02em;}
+  .clue-list{overflow-y:auto;padding-right:2px;scrollbar-width:thin;}
+  .clue-item{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.055);}
+  .clue-item:last-child{border-bottom:none;}
+  .clue-idx{font-size:9px;color:var(--wx-sub);width:15px;flex:0 0 auto;padding-top:2px;font-variant-numeric:tabular-nums;}
+  .clue-body{flex:1;min-width:0;}
+  .clue-name{font-size:11.5px;color:var(--wx-text);letter-spacing:.02em;display:flex;align-items:center;gap:5px;}
+  .clue-desc{font-size:10px;line-height:1.6;color:var(--wx-sub);margin-top:2px;}
+  .clue-item.unknown .clue-name{color:#c2c2c2;letter-spacing:.14em;}
+  .clue-item.unknown .clue-desc{color:#d0d0d0;letter-spacing:.1em;}
+  .sheet-foot{display:flex;gap:8px;margin-top:9px;}
+  .btn-ghost{
+    flex:1;height:34px;border-radius:6px;border:1px solid rgba(0,0,0,.12);
+    background:transparent;color:var(--wx-text);font-size:11.5px;
+    letter-spacing:.06em;cursor:pointer;font-family:var(--sans);
+  }
+  .btn-ghost:hover{background:rgba(0,0,0,.04);}
+
+  /* ---------- 新闻页 ---------- */
+  .overlay.news{
+    background:#fff;color:#1a1a1a;padding:0;z-index:72;
+    display:flex;flex-direction:column;
+  }
+  .news-top{
+    position:relative;
+    flex:0 0 auto;height:46px;display:flex;align-items:center;justify-content:space-between;
+    padding:20px 14px 0;background:#fff;border-bottom:1px solid #f0f0f0;
+  }
+  .news-brand{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#b03a2e;}
+  .news-brand span{color:#666;font-weight:500;margin-left:7px;letter-spacing:.02em;}
+  .news-memo{
+    display:inline-flex;align-items:center;gap:5px;
+    border:1px solid rgba(0,0,0,.14);background:#fff;color:#333;
+    font-size:10.5px;letter-spacing:.06em;padding:4px 8px;border-radius:3px;
+    cursor:pointer;font-family:var(--sans);
+  }
+  .news-memo.hint{animation:memoPulse 1.1s ease 2;}
+  .nav-more.hint{animation:memoPulse 1.1s ease 2;background:rgba(242,201,76,.3);}
+  @keyframes memoPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(242,201,76,0);}
+    50%{box-shadow:0 0 0 5px rgba(242,201,76,.45);}
+  }
+  .memo-tip{
+    position:absolute;top:44px;right:2px;z-index:77;
+    background:#2c2c2e;color:#f4e3a4;font-size:10px;letter-spacing:.04em;
+    padding:5px 8px;border-radius:4px;white-space:nowrap;
+    opacity:0;transform:translateY(-4px);transition:.25s;pointer-events:none;
+  }
+  .memo-tip::before{
+    content:"";position:absolute;top:-5px;right:20px;
+    border:5px solid transparent;border-bottom-color:#2c2c2e;border-top:0;
+  }
+  .memo-tip.show{opacity:1;transform:none;}
+  .memo-callout{
+    position:absolute;top:112px;right:12px;z-index:77;
+    background:#2c2c2e;color:#f4e3a4;font-size:10.5px;letter-spacing:.04em;
+    padding:6px 9px;border-radius:4px;white-space:nowrap;
+    opacity:0;transform:translateY(-4px);transition:.25s;pointer-events:none;
+  }
+  .memo-callout::before{
+    content:"";position:absolute;top:-5px;right:22px;
+    border:5px solid transparent;border-bottom-color:#2c2c2e;border-top:0;
+  }
+  .memo-callout.show{opacity:1;transform:none;}
+  .ev{
+    cursor:pointer;color:inherit;padding:0 1px;border-radius:1px;
+    background:linear-gradient(180deg,transparent 58%,#ffe27a 58%);
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+    transition:background .2s;
+  }
+  .ev:hover{background:#ffe27a;}
+  .ev.got{background:linear-gradient(180deg,transparent 58%,#f4e4ae 58%);}
+  .news-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 20px 92px;scrollbar-width:none;}
+  .news-scroll::-webkit-scrollbar{width:0;}
+  .news-tag{
+    display:inline-block;font-size:9.5px;color:#b03a2e;
+    border:1px solid rgba(176,58,46,.32);padding:1px 5px;border-radius:2px;letter-spacing:.1em;
+  }
+  .news-h1{
+    font-family:var(--serif);font-size:22px;line-height:1.5;letter-spacing:.01em;
+    margin:10px 0 9px;font-weight:700;color:#111;
+  }
+  .news-sub{font-size:12.5px;line-height:1.75;color:#666;margin:0 0 11px;}
+  .news-byline{
+    font-size:10px;color:#9b9b9b;letter-spacing:.02em;
+    padding-bottom:12px;border-bottom:1px solid #efefef;
+  }
+  .news-body p{
+    font-size:13.4px;line-height:2.02;color:#2b2b2b;
+    margin:14px 0 0;text-align:justify;letter-spacing:.01em;
+  }
+  .news-note{
+    font-size:10px;line-height:1.8;color:#a8a8a8;margin-top:20px;
+    padding-top:12px;border-top:1px dashed #e6e6e6;letter-spacing:.02em;
+  }
+  .news-cta{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;
+    padding:22px 18px 18px;
+    background:linear-gradient(180deg,rgba(255,255,255,0),#fff 34%);
+  }
+  .news-cta button{
+    width:100%;height:43px;border:none;border-radius:6px;
+    background:#b03a2e;color:#fff;font-size:13px;letter-spacing:.1em;
+    cursor:pointer;font-family:var(--sans);
+  }
+  .overlay.article{z-index:74;}
+  .art-back{
+    border:none;background:transparent;color:#333;font-family:var(--sans);
+    font-size:12px;letter-spacing:.04em;cursor:pointer;padding:2px 4px;
+  }
+  /* 转发的报道卡片 */
+  .bubble.wx-card{padding:8px;cursor:pointer;}
+  .wx-art{display:flex;gap:9px;width:236px;max-width:100%;}
+  .wx-art-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;}
+  .wx-art-title{
+    font-size:12.5px;line-height:1.5;color:#191919;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .wx-art-src{font-size:9.5px;color:#a0a0a0;letter-spacing:.02em;}
+  .wx-art-thumb{width:46px;height:46px;border-radius:3px;object-fit:cover;flex:0 0 auto;background:#e8e8e8;}
+
+  /* ---------- 开场 ---------- */
+  .overlay{
+    position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;
+    background:#f7f7f7;padding:38px 30px 30px;
+    opacity:0;pointer-events:none;transition:opacity .45s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .ov-kicker{font-size:9px;letter-spacing:.3em;color:#b0b0b0;margin-bottom:16px;}
+  .ov-title{
+    font-family:var(--serif);font-size:34px;letter-spacing:.34em;color:#141414;
+    margin:0 0 18px;font-weight:400;
+  }
+  .ov-line{font-size:12.5px;line-height:1.9;color:#5f5f5f;letter-spacing:.02em;margin:0 0 10px;}
+  .ov-line.dim{color:#9a9a9a;font-size:11px;}
+  .ov-tip{font-size:15px;font-weight:600;color:#7a5a12;background:rgba(255,214,64,.45);padding:2px 5px;border-radius:3px;letter-spacing:.02em;line-height:1.7;display:inline-block;margin-top:4px;}
+  .ov-disclaimer{font-size:9.5px;line-height:1.7;color:#b3b3b3;margin-top:auto;margin-bottom:16px;letter-spacing:.02em;}
+  .btn-primary{
+    width:100%;height:44px;border-radius:6px;border:none;
+    background:var(--wx-green);color:#fff;font-size:14px;letter-spacing:.12em;
+    cursor:pointer;font-family:var(--sans);transition:.2s;flex:0 0 auto;
+  }
+  .btn-primary:hover{filter:brightness(1.05);}
+
+  /* ---------- 结局 ---------- */
+  .overlay.ending{
+    background:#070708;color:#d9d3c9;padding:40px 28px 26px;overflow-y:auto;
+  }
+  .ending-tag{font-size:9px;letter-spacing:.3em;color:#7c6a52;margin-bottom:12px;}
+  .ending-title{font-family:var(--serif);font-size:22px;letter-spacing:.16em;color:#e3dacb;margin:0 0 16px;line-height:1.5;font-weight:400;}
+  .ending-quote{
+    font-family:var(--serif);font-size:12px;line-height:1.9;color:#9c8b73;
+    border-left:2px solid #4a3a2c;padding-left:11px;margin:0 0 16px;
+  }
+  .ending-body{font-size:12px;line-height:1.95;color:#b3b8bf;margin:0 0 12px;}
+  .ending-epilogue{font-size:11.5px;line-height:1.9;color:#8c6b60;margin:0;}
+  .ending-stats{margin:16px 0;font-size:10px;color:#6a6f76;line-height:1.8;letter-spacing:.03em;}
+  .ending-actions{display:flex;gap:9px;margin-top:auto;padding-top:16px;}
+  .ending-actions .btn-primary{flex:2;background:#d8cbb4;color:#14110d;}
+  .ending-actions .btn-ghost{flex:1;height:44px;border-color:#33383e;color:#9aa0a7;}
+
+  /* ---------- 微信消息列表 / 只读记录 ---------- */
+  .wxhome,.wxlog{
+    position:absolute;inset:0;z-index:60;display:none;flex-direction:column;
+    background:var(--wx-bg);
+  }
+  .wxhome.show,.wxlog.show{display:flex;}
+  .wx-head{
+    flex:0 0 auto;height:94px;padding:44px 16px 0;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--wx-nav);border-bottom:1px solid var(--wx-line);
+  }
+  .wx-title{font-size:16px;font-weight:600;color:var(--wx-text);letter-spacing:.02em;}
+  .wx-plus{position:absolute;right:12px;top:55px;width:30px;height:30px;display:grid;place-items:center;font-size:19px;color:var(--wx-text);opacity:.8;}
+  .wx-memo{
+    position:absolute;right:12px;top:53px;height:30px;padding:0 11px;
+    border:none;border-radius:15px;background:rgba(0,0,0,.05);
+    color:#4a4a4a;font-family:var(--sans);font-size:11px;cursor:pointer;
+  }
+  .wx-memo:active{background:rgba(0,0,0,.12);}
+  .wx-list{flex:1 1 auto;min-height:0;overflow-y:auto;background:#fff;scrollbar-width:none;}
+  .wx-list::-webkit-scrollbar{width:0;}
+  .wx-row{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid #f2f2f2;cursor:pointer;position:relative;}
+  .wx-row:active{background:#f5f5f5;}
+  .wx-ava{
+    width:42px;height:42px;border-radius:5px;flex:0 0 auto;position:relative;
+    display:grid;place-items:center;color:#fff;font-size:15px;letter-spacing:.02em;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);
+  }
+  .wx-ava.sm{width:34px;height:34px;font-size:12px;border-radius:4px;box-shadow:none;}
+  .wx-meta{flex:1;min-width:0;}
+  .wx-line1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .wx-name{font-size:13.5px;font-weight:500;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wx-time{font-size:9.5px;color:#b2b2b2;flex:0 0 auto;}
+  .wx-last{font-size:11px;color:#9a9a9a;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em;}
+  .wx-row.live .wx-last{color:#5f8f6a;}
+  .wx-logbar{
+    flex:0 0 auto;height:94px;padding:44px 6px 0;display:flex;align-items:center;
+    background:var(--wx-nav);border-bottom:1px solid var(--wx-line);position:relative;
+  }
+  .wx-logname{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--wx-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wx-logspace{width:40px;flex:0 0 auto;}
+  .wx-logbody{
+    flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 12px 10px;
+    display:flex;flex-direction:column;gap:9px;background:var(--wx-bg);scrollbar-width:none;
+  }
+  .wx-logbody::-webkit-scrollbar{width:0;}
+  .wx-logbody .msg{animation:none;}
+  .wx-msgwrap{flex:1;min-width:0;max-width:calc(100% - 44px);display:flex;flex-direction:column;gap:2px;}
+  .wx-msgwrap .bubble{max-width:100%;}
+  .wx-sender{font-size:9.5px;color:#a3a3a3;padding-left:2px;}
+  .wx-logfoot{flex:0 0 auto;background:var(--wx-input);border-top:1px solid var(--wx-line);}
+  .wx-logfield{height:50px;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#a3a3a3;letter-spacing:.05em;}
+
+  /* ---------- 提示 ---------- */
+  .toast{
+    position:absolute;left:50%;bottom:150px;transform:translate(-50%,8px);
+    z-index:80;padding:8px 14px;border-radius:5px;
+    background:rgba(0,0,0,.78);color:#fff;font-size:11.5px;letter-spacing:.02em;
+    opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* ---------- 失控视觉 ---------- */
+  .vignette{
+    position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+    transition:opacity 1.6s ease,background 1.6s;
+  }
+  .screen[data-tier="tense"]{--wx-bg:#e8e5e0;--wx-nav:#e9e6e1;--wx-line:#d3cec8;}
+  .screen[data-tier="tense"] .vignette{
+    opacity:.55;
+    background:radial-gradient(120% 80% at 50% 40%, transparent 45%, rgba(60,40,30,.16) 100%);
+  }
+  .screen[data-tier="frantic"]{
+    --wx-bg:#1c1517;--wx-nav:#241a1c;--wx-line:#3a2a2c;
+    --wx-text:#ece0db;--wx-sub:#967f78;
+    --wx-bubble:#2c2225;--wx-bubble-text:#e9ded9;
+    --wx-me:#3d6b41;--wx-me-text:#e9f5e5;
+    --wx-input:#1a1315;--wx-field:#2a2023;
+  }
+  .screen[data-tier="frantic"] .vignette{
+    opacity:1;
+    background:
+      radial-gradient(110% 80% at 50% 0%, transparent 38%, rgba(150,20,10,.26) 100%),
+      radial-gradient(100% 60% at 50% 105%, rgba(110,0,0,.34), transparent 72%);
+    animation:breathe 4.5s ease-in-out infinite;
+  }
+  .screen[data-tier="frantic"] .wx-avatar.npc{filter:saturate(.4) brightness(.72);}
+  .screen.breakdown{
+    --wx-bg:#000;--wx-nav:#050303;--wx-line:#1a0d0d;
+    --wx-text:#6a4a44;--wx-sub:#4d3733;
+    --wx-bubble:#0e0909;--wx-bubble-text:#6a4a44;
+    --wx-me:#1a2a1a;--wx-me-text:#4d6b4a;
+    --wx-input:#030202;--wx-field:#0c0707;
+  }
+  .screen.breakdown .chat{filter:saturate(.35);}
+  .flash{
+    position:absolute;inset:0;z-index:65;pointer-events:none;opacity:0;
+    background:radial-gradient(circle at 50% 50%, rgba(150,0,0,.72), rgba(40,0,0,.96));
+  }
+  .flash.on{animation:flashOut .85s ease-out forwards;}
+
+  /* ---------- 对方发来的图片 ---------- */
+  .bubble.img{padding:4px 4px 0;max-width:236px;background:var(--wx-bubble);}
+  .bubble.img img{
+    display:block;width:100%;height:auto;border-radius:3px;
+    filter:contrast(1.06) saturate(.78) brightness(.94);
+    background:#111;
+  }
+  .bubble.img .img-cap{
+    display:block;padding:6px 5px 7px;
+    font-size:10.5px;line-height:1.6;color:#8f8f8f;letter-spacing:.015em;
+    white-space:pre-wrap;
+  }
+
+  /* ---------- 新闻配图 ---------- */
+  .news-fig{margin:16px 0 0;}
+  .news-fig img{
+    display:block;width:100%;height:auto;border-radius:2px;
+    filter:contrast(1.04) saturate(.8);background:#eaeaea;
+  }
+  .news-fig figcaption{
+    margin-top:5px;font-size:9.5px;line-height:1.65;color:#9b9b9b;letter-spacing:.02em;
+  }
+
+  /* ---------- 访谈中可点击的线索 ---------- */
+  .bubble .reply-ev{cursor:pointer;font-weight:500;}
+  .bubble .reply-ev::after{content:" +";font-size:9px;opacity:.5;}
+
+  /* ---------- 陌生人 / 好友申请 ---------- */
+  .wx-row.unread .wx-last{color:#b0554a;}
+  .wx-ava img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;filter:saturate(.7) brightness(.82);}
+  .wx-ava{position:relative;}
+  .wx-badge{
+    position:absolute;left:44px;top:6px;min-width:16px;height:16px;padding:0 4px;
+    border-radius:8px;background:#fa5151;color:#fff;font-size:9.5px;line-height:16px;
+    text-align:center;box-shadow:0 0 0 1.5px #fff;z-index:2;
+  }
+  .nav-dot{
+    position:absolute;left:27px;top:6px;width:7px;height:7px;border-radius:50%;
+    background:#fa5151;box-shadow:0 0 0 1.5px var(--wx-nav);display:none;pointer-events:none;
+  }
+  .nav-dot.show{display:block;}
+  .push{
+    position:absolute;top:100px;left:10px;right:10px;z-index:88;
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    background:rgba(38,38,40,.96);border-radius:12px;color:#f2f2f2;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);
+    opacity:0;transform:translateY(-18px);transition:.35s cubic-bezier(.2,.8,.2,1);
+    pointer-events:none;
+  }
+  .push.show{opacity:1;transform:none;}
+  .push.tappable{pointer-events:auto;cursor:pointer;}
+  .push.tappable:active{filter:brightness(.92);}
+  .push-app{display:block;font-size:9px;font-style:normal;color:#8f8f8f;letter-spacing:.1em;margin-bottom:2px;}
+  .push-ava{width:34px;height:34px;border-radius:8px;overflow:hidden;flex:0 0 auto;background:#2b1d1d;display:grid;place-items:center;font-size:12px;color:#cbb;}
+  .push-ava img{width:100%;height:100%;object-fit:cover;filter:saturate(.65) brightness(.8);}
+  .push-meta{min-width:0;flex:1;}
+  .push-meta b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;}
+  .push-meta span{display:block;font-size:11px;color:#c9c9c9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .freq{
+    position:absolute;inset:0;z-index:94;display:flex;align-items:center;justify-content:center;
+    padding:26px;background:rgba(4,5,6,.82);opacity:0;pointer-events:none;transition:.35s;
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .freq.show{opacity:1;pointer-events:auto;}
+  .freq-card{
+    width:100%;max-width:300px;border-radius:14px;padding:20px 18px 16px;
+    background:#f6f6f6;color:#191919;box-shadow:0 24px 70px rgba(0,0,0,.7);
+    text-align:center;animation:rise .4s ease both;
+  }
+  .freq-kicker{font-size:9px;letter-spacing:.28em;color:#a0a0a0;margin-bottom:12px;}
+  .freq-ava{width:64px;height:64px;border-radius:10px;object-fit:cover;filter:saturate(.55) brightness(.72);box-shadow:0 0 0 1px rgba(0,0,0,.08);}
+  .freq-name{font-size:15px;font-weight:600;margin-top:9px;letter-spacing:.04em;}
+  .freq-desc{font-size:10.5px;color:#9a9a9a;margin-top:3px;}
+  .freq-msg{
+    font-size:12px;line-height:1.7;color:#5a5a5a;background:#fff;border-radius:6px;
+    padding:9px 10px;margin:12px 0 14px;text-align:left;border:1px solid #ececec;
+    transition:color .3s;
+  }
+  .freq-msg.scare{color:#8e2f26;font-family:var(--serif);letter-spacing:.08em;}
+  .freq-actions{display:flex;gap:8px;}
+  .freq-actions button{height:38px;font-size:12px;letter-spacing:.08em;}
+  .freq-actions .btn-ghost{flex:1;}
+
+  /* ---------- 语音气泡 ---------- */
+  .bubble.voice{
+    display:flex;align-items:center;gap:8px;cursor:pointer;min-width:98px;
+    background:var(--wx-bubble);color:var(--wx-bubble-text);
+  }
+  .bubble.voice .vico{font-size:13px;letter-spacing:-1px;opacity:.7;flex:0 0 auto;}
+  .bubble.voice .vwave{display:flex;align-items:center;gap:2px;height:14px;flex:1;}
+  .bubble.voice .vwave i{display:block;width:2px;border-radius:2px;background:currentColor;opacity:.55;height:100%;}
+  .bubble.voice.playing .vwave i{animation:vwave .7s ease-in-out infinite;}
+  .bubble.voice .vtime{font-size:10px;opacity:.55;flex:0 0 auto;}
+  @keyframes vwave{0%,100%{transform:scaleY(.4);}50%{transform:scaleY(1.3);}}
+  .spam-in{animation:rise .32s ease both;}
+  .trad{letter-spacing:.06em;color:#7d5a52;font-family:var(--serif);}
+
+  /* ---------- 跳脸 / 闪屏 ---------- */
+  .jump{
+    position:absolute;inset:0;z-index:92;background:#000;overflow:hidden;
+    display:grid;place-items:center;pointer-events:none;
+    animation:jumpIn .52s steps(1) both;
+  }
+  .jump img{
+    width:100%;height:100%;object-fit:cover;
+    filter:contrast(1.2) saturate(.65) brightness(.92);
+    transform:scale(1.04);
+  }
+  .jump::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 44%, transparent 18%, rgba(0,0,0,.72) 100%);
+  }
+  .jump.out{animation:jumpOut .34s ease-in forwards;}
+  .screen.flicker::after{
+    content:"";position:absolute;inset:0;z-index:70;background:#000;
+    pointer-events:none;animation:flick .7s steps(1) both;
+  }
+  @keyframes jumpIn{
+    0%{opacity:0;} 8%{opacity:1;} 16%{opacity:.25;} 24%{opacity:1;}
+    38%{opacity:.4;} 46%{opacity:1;} 100%{opacity:1;}
+  }
+  @keyframes jumpOut{to{opacity:0;}}
+  @keyframes flick{
+    0%{opacity:0;} 8%{opacity:.86;} 12%{opacity:0;} 26%{opacity:.62;}
+    30%{opacity:0;} 44%{opacity:.34;} 48%{opacity:0;} 100%{opacity:0;}
+  }
+  .blackout{
+    position:absolute;inset:0;z-index:130;background:#000;
+    opacity:0;pointer-events:none;transition:opacity .55s ease;
+  }
+  .blackout.show{opacity:1;pointer-events:auto;}
+
+  @keyframes rise{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+  @keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  @keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.35;}30%{transform:translateY(-3px);opacity:1;}}
+  @keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:.2;}}
+  @keyframes glitch{0%{transform:translateX(0);}25%{transform:translateX(-2px);}50%{transform:translateX(2px);}75%{transform:translateX(-1px);}100%{transform:translateX(0);}}
+  @keyframes breathe{0%,100%{opacity:.75;}50%{opacity:1;}}
+  @keyframes flashOut{0%{opacity:0;}12%{opacity:.9;}100%{opacity:0;}}
+  @keyframes quake{
+    0%,100%{transform:translate(0,0) rotate(0);}
+    8%{transform:translate(-3px,1px) rotate(-.35deg);}
+    18%{transform:translate(3px,-1px) rotate(.3deg);}
+    28%{transform:translate(-3px,2px) rotate(-.25deg);}
+    38%{transform:translate(3px,-2px) rotate(.35deg);}
+    50%{transform:translate(-2px,1px) rotate(-.2deg);}
+    62%{transform:translate(2px,-1px) rotate(.2deg);}
+    74%{transform:translate(-1px,1px);}
+    86%{transform:translate(1px,-1px);}
+  }
+
+  @media (max-width:560px){
+    .stage{padding:0;}
+    .phone{width:100vw;height:100dvh;padding:0;border-radius:0;box-shadow:none;background:var(--wx-bg);}
+    .screen{border-radius:0;}
+    .side-btn{display:none;}
+    .notch{width:112px;height:24px;}
+    .statusbar{padding-top:12px;height:42px;}
+  }
+  @media (max-height:720px){
+    .opt{padding:7px 10px;font-size:11.8px;}
+    .opt-panel{max-height:34vh;overflow-y:auto;}
+    .home-bar{height:9px;}
+    .ending-title{font-size:19px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;transition-duration:.001s!important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <span class="side-btn b1"></span>
+    <span class="side-btn b2"></span>
+    <span class="side-btn b3"></span>
+    <span class="side-btn b4"></span>
+
+    <div class="screen" id="screen" data-tier="tense">
+      <div class="notch"></div>
+
+      <div class="statusbar">
+        <span id="sbTime" class="">03:37</span>
+        <span class="sb-right">
+          <span class="sb-bars"><i></i><i></i><i></i><i></i></span>
+          <span style="font-size:9px;">5G</span>
+          <span class="battery"><i></i></span>
+        </span>
+      </div>
+
+      <header class="navbar">
+        <button class="nav-back" id="backBtn" aria-label="返回">‹</button>
+        <span class="nav-dot" id="navDot"></span>
+        <div class="nav-title">
+          <div class="nav-name" id="headName">老婆孩子在天堂</div>
+          <div class="nav-status" id="headStatusText">在线</div>
+        </div>
+        <button class="nav-sound" id="soundBtn" type="button" aria-label="声音开启" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z"></path><path d="M15.6 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path></svg></button>
+        <button class="nav-more" id="menuBtn" aria-label="更多">•••</button>
+        <div class="vol-pop" id="volPop" aria-hidden="true">
+          <button class="vol-mute" id="muteBtn" type="button">静音</button>
+          <input id="volRange" type="range" min="0" max="100" step="1" value="70" aria-label="音量">
+          <span class="vol-val" id="volVal">70</span>
+        </div>
+      </header>
+
+      <main class="chat" id="chat" aria-live="polite"><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">谢谢你愿意静下心听我说。出事之后，很多人来找我，有的只想抓热点，有的带着预设来审判我。如果你想了解，我可以慢慢讲，只是很多事情，我自己也说不清。</div></div><div class="sys">对方已开启「仅聊天」</div><div class="time-div">03:07</div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">我先把当年那篇报道发你。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble img"><img alt="我发去一张图片" src="assets/news_cry.jpg"><span class="img-cap">2023年12月3日。你在楼下。</span></div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">报道里写，你哭到站不住。评论区一边倒。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">报道原文里有一句：「他反复说，自己没能救下妻女。」</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">当年那段痛哭的视频感动了很多人。也有人说，那更像一场表演。你自己怎么看？</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">有人说过。我不解释。那天我不在家，我确实没看见她们最后的样子，这一点我永远补不上。别人怎么想，我管不了。</div></div><div class="time-div">03:12</div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">报道第二段：你那晚在外应酬。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">那天的饭局，19:40 开始，21:40 散场。餐厅在城东，回你家二十分钟。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">妻子刚跟保安吵完架，第二天晚上家里就起火，你偏偏出门应酬。你不觉得太巧了吗？</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">你想说什么？说我故意不在家？我没那么大的本事。我要是知道那天晚上会出事，我什么局都不会去。可我确实不在。这个事实我认，一辈子都认。</div></div><div class="time-div">03:18</div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble img"><img alt="我发去一张图片" src="assets/news_aftermath.jpg"><span class="img-cap">火灾扑灭后的客厅。</span></div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">邻居作证说，你赶到的时候，火已经灭了一个多小时。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">报道原话：「我没能救下她们。」</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">你一直说「没救下她们」。可你当时根本不在场，这句话是说给谁听的？</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">你问我这句话说给谁听？我不知道。可能说给我自己。我总得说点什么，不然我会当场疯掉。</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">后来我把她们接回家，在客厅里放了七天。亲戚劝我早点办，我说想多陪陪她们。</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">只有我知道，那七天我在那间屋子里做的，不是陪。至于别人怎么想、害不害怕，我那时候根本顾不上。</div></div><div class="time-div">03:24</div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble img"><img alt="我发去一张图片" src="assets/news_child.jpg"><span class="img-cap">门口拦车的孩子。邻居拍的。</span></div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">物业的投诉记录我拿到了：11月3日到12月1日，她投诉了 7 次。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">这个孩子在你家门口拦了快一个月。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">她为了门口一个孩子，投诉了快一个月。物业当时是怎么回她的？</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">她为这事跑了快一个月。微信里跟管家说，电话也打，回来还跟我说物业敷衍。我印象最深的是她说，管家最后连消息都不回了。她气得手抖，说再这样迟早出事。原话就是这句。<br><span class="ev reply-ev" role="button" tabindex="0">物业反馈</span></div></div><div class="sys note">点击对话里的黄色标记，可以把关键信息存进备忘录</div><div class="time-div">03:31</div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">后续报道说，孩子是保安张德海的孙子，智力有缺陷，父母双亡。</div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble img"><img alt="我发去一张图片" src="assets/cctv_money.jpg"><span class="img-cap">门口监控：孩子站在你车边，你从车窗里递过去两张百元钞。</span></div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble img"><img alt="我发去一张图片" src="assets/record_child.jpg"><span class="img-cap">孩子的询问笔录。问钱是哪来的，他只说：「有一个有钱的叔叔和我玩过。」</span></div></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble">你给过那个孩子钱，对吗？</div></div><div class="msg npc"><div class="wx-avatar npc"></div><div class="bubble">给过。有一回他拍我车头，我下车给了他两百，让他别站在车道中间。他抓着钱问我，叔叔，你能救我爷爷吗。我说能。从那以后，他见我就叫叔叔。</div></div><div class="time-div">03:37</div><div class="msg me"></div><div class="msg me"><div class="wx-avatar me"></div><div class="bubble img"><img alt="我发去一张图片" src="assets/notice_leave.jpg"><span class="img-cap">12月1日晚，小区门口贴上这张通知，有人顺手拍了下来。通知内容：因投诉过多，12月起不再安排张德海在岗。</span></div></div></main>
+
+      <div class="composer">
+        <div class="opt-panel show" id="options"><div class="opt-hint"><span>选择一句话发送</span><b>第 6 / 25 轮</b></div><button type="button" class="opt"><span class="opt-q">报道说，那个保安当时已经确诊癌症。你之前看出来了吗？</span></button><button type="button" class="opt"><span class="opt-q">一个没工作、又治不起病的人，走投无路的时候，你想到的是什么？</span></button><button type="button" class="opt"><span class="opt-q">物业通知他月底离岗，这件事你当时知道吗？</span></button></div>
+        <div class="inputbar">
+          <span class="ib-icon" aria-hidden="true">◎</span>
+          <div class="ib-field" id="inputFake">选择一句话发送</div>
+          <span class="ib-icon" aria-hidden="true">☺</span>
+          <span class="ib-icon" aria-hidden="true">＋</span>
+        </div>
+        <div class="home-bar"><i></i></div>
+      </div>
+
+      <!-- 微信消息列表 -->
+      <section class="wxhome" id="wxHome" aria-hidden="true">
+        <header class="wx-head">
+          <span class="wx-title">微信</span>
+          <button class="wx-memo" id="wxMemo" type="button">备忘录</button>
+        </header>
+        <div class="wx-list" id="wxList"><div class="wx-row"><div class="wx-ava" style="background:#2a2a2a">天</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">老婆孩子在天堂</span><span class="wx-time">03:07</span></div><div class="wx-last">新朋友：我是当年那场火的当事人</div></div></div><div class="wx-row"><div class="wx-ava" style="background:#5b7c99">周</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">周敏</span><span class="wx-time">昨天</span></div><div class="wx-last">他办了移民，下个月就走。这事，我没再查。</div></div></div><div class="wx-row"><div class="wx-ava" style="background:#7c6a99">护</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">精神卫生中心 管理员</span><span class="wx-time">23:41</span></div><div class="wx-last">他说爷爷去国外治病了。</div></div></div><div class="wx-row"><div class="wx-ava" style="background:#4f7a63">保</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">云顶小区 新保安</span><span class="wx-time">00:12</span></div><div class="wx-last">那套房子封了，现在没人敢上去。</div></div></div><div class="wx-row"><div class="wx-ava" style="background:#7a6a55">爸</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">爸爸</span><span class="wx-time">23:58</span></div><div class="wx-last">别熬了，睡吧。</div></div></div><div class="wx-row"><div class="wx-ava" style="background:#a86b76">妈</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">妈妈</span><span class="wx-time">23:26</span></div><div class="wx-last">锅里给你留了汤。</div></div></div><div class="wx-row"><div class="wx-ava" style="background:#4f8a5b">家</div><div class="wx-meta"><div class="wx-line1"><span class="wx-name">一家人（12）</span><span class="wx-time">22:47</span></div><div class="wx-last">二姨：这孩子又在熬夜</div></div></div></div>
+        <div class="home-bar"><i></i></div>
+      </section>
+
+      <!-- 只读聊天记录 -->
+      <section class="wxlog" id="wxLog" aria-hidden="true">
+        <header class="wx-logbar">
+          <button class="nav-back" id="wxLogBack" aria-label="返回">‹</button>
+          <div class="wx-logname" id="wxLogName">周敏</div>
+          <span class="wx-logspace"></span>
+          <button class="wx-memo" id="wxLogMemo" type="button">备忘录</button>
+        </header>
+        <div class="wx-logbody" id="wxLogBody"><div class="time-div">昨天 22:14</div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">你好，我是周敏，当年跑云顶小区那场火的记者。</div></div></div><div class="msg me"><div class="wx-ava sm" style="background: rgb(53, 66, 74);">我</div><div class="wx-msgwrap"><div class="bubble">周老师，我在做后续，想跟您核实几件事。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">稿子发出去以后，我回去过三次。有些东西当时没法写。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">比如那个保安，被通知离岗是12月1日晚上——就在他和女主人吵完的那天。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">我想追，主编不让。后来他在羁押期间病亡，这条线就断了。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">再后来，他自己开了直播，账号就叫「老婆孩子在天堂」。</div></div></div><div class="msg me"><div class="wx-ava sm" style="background: rgb(53, 66, 74);">我</div><div class="wx-msgwrap"><div class="bubble">我刷到过。评论区不是一直在骂他吗？</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">一开始全是同情。他对着镜头讲那晚的事，讲女儿最喜欢的那双鞋，打赏刷得停不下来。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">第二年他就开始带货。纸巾、洗衣液、儿童书包，什么都卖。标题永远还是那几句。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">转折是去年。有人在直播间看见一个女人带孩子的身影，偶尔还能听见孩子的声音。弹幕问起来，他从来不回。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">后来有同小区的居民认出了他，了解完背景就发到网上：他早就<span class="ev" data-wxev="再婚" role="button" tabindex="0">再婚</span>了，<span class="ev" data-wxev="孩子的年纪" role="button" tabindex="0">孩子的年纪</span>对不上，往前一推，像是在火灾之前就有的。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">停了三个月，他发了一条长视频道歉，说自己后来遇到现任妻子珊珊，是她把他从阴霾里带出来的。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">他说孩子是两人相爱之后才有的，还怒斥造谣的人恶意推测孩子的年龄。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">再后来，又有人曝出他已经办好移民，下个月就举家迁往国外。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">事情尘埃落定，跟我没关系了，我没再继续查。</div></div></div><div class="msg npc"><div class="wx-ava sm" style="background: rgb(91, 124, 153);">周</div><div class="wx-msgwrap"><div class="bubble">你要写就写，别提我名字。</div></div></div></div>
+        <div class="wx-logfoot">
+          <div class="wx-logfield">时间过晚，不能打扰别人休息</div>
+          <div class="home-bar"><i></i></div>
+        </div>
+      </section>
+
+      <div class="vignette"></div>
+
+      <!-- ··· 菜单 -->
+      <div class="menu" id="menu">
+        <button id="menuRecords">备忘录</button>
+        <button id="menuRestart">重新开始</button>
+      </div>
+
+      <div class="memo-callout" id="memoCallout">证据存放在这里 ↑</div>
+
+      <!-- 记录本 -->
+      <div class="sheet-mask" id="sheetMask"></div>
+      <section class="sheet" id="sheet">
+        <div class="sheet-grip"></div>
+        <div class="sheet-head">
+          <span class="sheet-title">备忘录</span>
+          <span class="sheet-count" id="sheetCount">0 / 29</span>
+        </div>
+        <div class="clue-list" id="clueList"><div class="clue-item unknown"><span class="clue-idx">01</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">02</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">03</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">04</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">05</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">06</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">07</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">08</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">09</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">10</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">11</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">12</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">13</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">14</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">15</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">16</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">17</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">18</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">19</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">20</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">21</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">22</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">23</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">24</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">25</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">26</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">27</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">28</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div><div class="clue-item unknown"><span class="clue-idx">29</span><div class="clue-body"><span class="clue-name">未记录</span><div class="clue-desc">＿＿＿＿＿＿＿＿</div></div></div></div>
+        <div class="sheet-foot">
+          <button class="btn-ghost" id="sheetClose">关闭</button>
+        </div>
+      </section>
+
+      <!-- 新闻报道 -->
+      <section class="overlay news" id="news">
+        <div class="news-top">
+          <div class="news-brand">航天市本地新闻<span>本地 · 突发</span></div>
+          <button class="news-memo" id="newsMemo" type="button">备忘录</button>
+          <span class="memo-tip" id="memoTip">证据会存进这里</span>
+        </div>
+        <div class="news-scroll">
+          <span class="news-tag">火灾</span>
+          <h1 class="news-h1">航天市云顶小区一住宅发生火灾，母女遇难</h1>
+          <p class="news-sub">事发后一名男子在楼下痛哭，自称当晚外出应酬未能赶回</p>
+          <div class="news-byline">记者 周敏・2023-12-10 09:26・航天市本地新闻</div>
+          <div class="news-body">
+            <p>12 月 2 日晚，航天市云顶<span class="ev" data-ev="豪宅" role="button" tabindex="0">豪宅</span>一住宅突发火灾，明火于当晚被消防人员扑灭，现场发现两名女性遇难者，为住户女主人与她的女儿。</p>
+            <figure class="news-fig">
+              <img src="assets/news_fire.jpg" alt="火灾当晚的小区住宅楼" loading="lazy">
+              <figcaption>火灾当晚，小区住户在楼下拍到的画面。明火从中间楼层往外翻，浓烟一直压到地面。／受访者供图</figcaption>
+            </figure>
+            <p>据了解，遇难者丈夫，事发当晚他<span class="ev" data-ev="外出应酬" role="button" tabindex="0">外出应酬</span>，不在家中，没能及时赶回救人。事发第二天一早，他独自守在警戒线外的楼下，情绪崩溃落泪，反复念叨自己没能救下妻女，被在场居民拍下。这段画面很快流传开来，不少网友被他的悲痛打动，同情他的遭遇。</p>
+            <figure class="news-fig">
+              <img src="assets/news_cry.jpg" alt="事发次日清晨守在警戒线外的男子" loading="lazy">
+              <figcaption>事发次日清晨，一名男子蹲在警戒线外，久久没有离开。照片由现场居民提供。</figcaption>
+            </figure>
+            <p>记者走访住户了解到，起火矛盾由来已久：涉事保安已患<span class="ev" data-ev="癌症" role="button" tabindex="0">癌症</span>，身边唯一的亲人只有<span class="ev" data-ev="智力有缺陷的孙子" role="button" tabindex="0">智力有缺陷的孙子</span>。孩子常常在小区门口拦停进出车辆，遇难女主人多次为此向物业投诉，要求更换保安，双方于12月1日下午发生口角争执，物业收到投诉，已于12月1日晚上通知保安当月离岗。目前，起火原因已初步认定为小区保安恶意纵火。</p>
+            <figure class="news-fig">
+              <img src="assets/news_guard.jpg" alt="事发小区值班保安" loading="lazy">
+              <figcaption>涉事保安老张，事发前在小区门岗值班的监控截图。物业称他当月离岗，是“照顾身体”。</figcaption>
+            </figure>
+            <p>目前案件还在侦查，初步调查指向这名值班保安，涉事保安已被控制。</p>
+            <figure class="news-fig">
+              <img src="assets/news_aftermath.jpg" alt="火灾后的住宅内部" loading="lazy">
+              <figcaption>火灾扑灭后的住宅内部。客厅几乎被烧空，墙面只剩下一层黑壳。／消防供图</figcaption>
+            </figure>
+          </div>
+          <div class="news-note">报道刊发后，相关视频在网络流传。案件细节以警方最终通报为准。</div>
+        </div>
+        <div class="news-cta">
+          <button id="newsNext">关闭新闻</button>
+        </div>
+      </section>
+
+      <!-- 匿名报道 -->
+      <section class="overlay news article" id="article" aria-hidden="true">
+        <div class="news-top">
+          <button class="art-back" id="articleBack" type="button">‹ 返回</button>
+          <div class="news-brand">匿名投稿<span>未经核实</span></div>
+        </div>
+        <div class="news-scroll">
+          <span class="news-tag">后续</span>
+          <h1 class="news-h1">当年在火灾现场痛哭的男人，三年后被拍到一家三口</h1>
+          <p class="news-sub">照片由匿名网友提供。评论区里，「假深情」和「真软饭」被反复提起。</p>
+          <div class="news-byline">匿名投稿・2026-03-18・未经核实</div>
+          <div class="news-body">
+            <p>2026 年 3 月，有人在商场地下停车场拍到一名男子，身边跟着一个年轻女人和一个两岁左右的男孩。三个人走得很近，男孩一路牵着男人的手。发帖的人说，他认出了这名男子——2023 年云顶小区火灾里，那个在楼下哭到站不住的丈夫。</p>
+            <figure class="news-fig">
+              <img src="assets/paparazzi_family.jpg" alt="停车场里被拍到的一家三口" loading="lazy">
+              <figcaption>匿名网友在商场停车场拍到的画面。人脸已做模糊处理。／匿名投稿</figcaption>
+            </figure>
+            <p>帖子写得很直白：火灾一年后他就<span class="ev" data-artev="再婚" role="button" tabindex="0">再婚</span>了。按孩子的年纪往前推，这段关系在他前妻出事之前就已经开始。帖子下面有人跟了一句：「假深情，真软饭。」</p>
+            <p>跟帖的人翻出旧账：婚房的首付、车、他后来开的工作室，几乎都是<span class="ev" data-artev="女方的钱" role="button" tabindex="0">女方的钱</span>。前妻出事前已经拟好离婚协议，准备带孩子离开。这些说法，帖子里都没有拿出完整的证据。</p>
+            <p>截至发稿，当事人没有回应。他现在的住址、工作，帖子里都没有写。唯一确定的，是照片里那个男孩的年纪——两岁。往前推，他母亲怀孕的时候，那年冬天的火还没烧起来。</p>
+          </div>
+          <div class="news-note">本文为匿名投稿，内容未经核实。人物信息已做模糊处理。</div>
+        </div>
+      </section>
+
+      <!-- 采访说明 -->
+      <section class="overlay" id="intro">
+        <div class="ov-kicker" id="ovKicker">现在 · 15:20</div>
+        <h1 class="ov-title">先看看别人怎么说</h1>
+        <p class="ov-line">报道发出后，你用小号加上了当事人的微信。但在开口之前，还有几个人值得先聊一聊。</p>
+        <p class="ov-line">记者周敏、小区的新保安、精神卫生中心的管理员，还有你的家人——他们的聊天记录里，藏着一些没被写进报道的东西。<span class="ov-tip">点开黄色高亮，就能把证据存进备忘录。</span></p>
+        <p class="ov-line dim" id="introTip">收集得差不多了，再点「老婆孩子在天堂」的新好友，开始采访。他撑不住，对话就会断。</p>
+        <div class="ov-disclaimer">本作为架空虚构，人物、地点、案件均与现实无关，请勿当作真实信息传播。</div>
+        <button class="btn-primary" id="startBtn">进入微信</button>
+      </section>
+
+      <!-- 结局 -->
+      <section class="overlay ending" id="ending">
+        <div class="ending-tag" id="endTag">采访结束</div>
+        <h2 class="ending-title" id="endTitle">—</h2>
+        <blockquote class="ending-quote" id="endQuote"></blockquote>
+        <p class="ending-body" id="endBody"></p>
+        <p class="ending-epilogue" id="endEpilogue"></p>
+        <div class="ending-stats" id="endStats"></div>
+        <div class="ending-actions">
+          <button class="btn-primary" id="endRestart">重新开始</button>
+          <button class="btn-ghost" id="endClues">备忘录</button>
+        </div>
+      </section>
+
+      <div class="flash" id="flash"></div>
+
+      <!-- 好友申请 -->
+      <div class="freq" id="freq" aria-hidden="true">
+        <div class="freq-card">
+          <div class="freq-kicker">新的朋友</div>
+          <img class="freq-ava" src="assets/stranger_ava.jpg" alt="陌生人头像">
+          <div class="freq-name">晚</div>
+          <div class="freq-desc">请求添加你为朋友</div>
+          <div class="freq-msg" id="freqMsg">是我。孩子一直在哭。</div>
+          <div class="freq-actions">
+            <button class="btn-primary" id="freqAccept" type="button">接受</button>
+            <button class="btn-ghost" id="freqDeny" type="button">拒绝</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="blackout" id="blackout"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var SAVE_KEY = "record_save_v6";
+  var NEWS_KEY = "record_news_ev_v1";
+  var TOTAL_ROUNDS = ROUNDS.length;
+  var FINAL_ROUND = ROUNDS[TOTAL_ROUNDS - 1].n;
+  var OPENING = "谢谢你愿意静下心听我说。出事之后，很多人来找我，有的只想抓热点，有的带着预设来审判我。如果你想了解，我可以慢慢讲，只是很多事情，我自己也说不清。";
+
+  var WX_CONTACTS = [
+    {
+      id: "reporter", name: "周敏", letter: "周", color: "#5b7c99",
+      last: "他办了移民，下个月就走。这事，我没再查。", time: "昨天", divider: "昨天 22:14",
+      messages: [
+        { t: "你好，我是周敏，当年跑云顶小区那场火的记者。" },
+        { me: "周老师，我在做后续，想跟您核实几件事。" },
+        { t: "稿子发出去以后，我回去过三次。有些东西当时没法写。" },
+        { t: "比如那个保安，被通知离岗是12月1日晚上——就在他和女主人吵完的那天。" },
+        { t: "我想追，主编不让。后来他在羁押期间病亡，这条线就断了。" },
+        { t: "再后来，他自己开了直播，账号就叫「老婆孩子在天堂」。" },
+        { me: "我刷到过。评论区不是一直在骂他吗？" },
+        { t: "一开始全是同情。他对着镜头讲那晚的事，讲女儿最喜欢的那双鞋，打赏刷得停不下来。" },
+        { t: "第二年他就开始带货。纸巾、洗衣液、儿童书包，什么都卖。标题永远还是那几句。" },
+        { t: "转折是去年。有人在直播间看见一个女人带孩子的身影，偶尔还能听见孩子的声音。弹幕问起来，他从来不回。" },
+        { t: "后来有同小区的居民认出了他，了解完背景就发到网上：他早就再婚了，孩子的年纪对不上，往前一推，像是在火灾之前就有的。", evs: ["再婚", "孩子的年纪"] },
+        { t: "停了三个月，他发了一条长视频道歉，说自己后来遇到现任妻子珊珊，是她把他从阴霾里带出来的。" },
+        { t: "他说孩子是两人相爱之后才有的，还怒斥造谣的人恶意推测孩子的年龄。" },
+        { t: "再后来，又有人曝出他已经办好移民，下个月就举家迁往国外。", evs: ["移民国外"] },
+        { t: "事情尘埃落定，跟我没关系了，我没再继续查。" },
+        { t: "你要写就写，别提我名字。" }
+      ]
+    },
+    {
+      id: "hospital", name: "精神卫生中心 管理员", letter: "护", color: "#7c6a99",
+      last: "他说爷爷去国外治病了。", time: "23:41", divider: "今天 23:41",
+      messages: [
+        { t: "你上次问的那个孩子，我查了登记。火灾后第五天，是社区的人送来的。根本没人管他。" },
+        { me: "他现在怎么样？" },
+        { t: "不怎么说话。问他名字会答，提到爷爷就不出声。" },
+        { t: "前几天他忽然说，爷爷没死，是一个有钱的叔叔接他去国外治病了。", ev: "有钱的叔叔" },
+        { t: "他说叔叔怕打扰爷爷养病，等爷爷治好了，就接他过去。他说他快等到了。" },
+        { t: "我们谁都没接话。" },
+        { t: "枕头底下压着一张旧工牌，照片上是个老人。" },
+        { t: "别说是我讲的，这里不让对外说这些。" }
+      ]
+    },
+    {
+      id: "guard", name: "云顶小区 新保安", letter: "保", color: "#4f7a63",
+      last: "那套房子封了，现在没人敢上去。", time: "00:12", divider: "今天 00:12",
+      messages: [
+        { t: "你是来问老张的吧，我接他的班。" },
+        { me: "他以前是什么状态？" },
+        { t: "咳得厉害，夜里值班要扶着岗亭。他不想歇着，怕自己一倒下，孙子连口热饭都吃不上。后来投诉太多，物业让他那个月就收拾走人。他能去哪儿呢。", ev: "投诉太多" },
+        { t: "老张确实病了。他跟每个同事都讲过同一件事：他要是走了，那个傻孙子怎么办。" },
+        { t: "那孩子像是明白了什么，也不知道从哪儿学的，专挑业主的豪车去拦，嘴里喊「碰瓷」「救爷爷」。老张拉不住，只能站在旁边给人家赔不是。" },
+        { t: "出事那晚是他值班。监控里他九点十分左右离开岗亭，二十多分钟后楼里就冒烟了。" },
+        { t: "他被带走的时候没反抗，只问了一句，孩子怎么办。" },
+        { t: "那套房子早就封了，贴着封条，没人敢来看房。" },
+        { t: "现在网上沸沸扬扬，说男主人在里面做法事，镇压亡魂。我们几个保安都吓坏了，谁也不敢上去。", ev: "做法事" },
+        { t: "周围邻居也搬得差不多了，整层楼一到晚上没几户亮灯。" }
+      ]
+    },
+    {
+      id: "dad", name: "爸爸", letter: "爸", color: "#7a6a55",
+      last: "别熬了，睡吧。", time: "23:58", divider: "今天 23:58",
+      messages: [
+        { t: "闺女，今天降温，记得加衣服。" },
+        { me: "知道啦，在赶稿。" },
+        { t: "又赶稿。你妈说你昨晚两点还没睡。" },
+        { t: "钱不够花就说，别硬撑。" },
+        { me: "够的，爸。" },
+        { t: "那么多年前的事，谁说得清楚。你还是个实习生，别挖太深。有些事越挖越让人恐惧。" },
+        { t: "别熬了，睡吧。" }
+      ]
+    },
+    {
+      id: "mom", name: "妈妈", letter: "妈", color: "#a86b76",
+      last: "锅里给你留了汤。", time: "23:26", divider: "今天 23:26",
+      messages: [
+        { t: "什么时候回家？" },
+        { me: "这周可能回不去，稿子没写完。" },
+        { t: "锅里有汤，回来热一下。别老吃外卖。" },
+        { t: "视频里看你眼睛都熬红了。" },
+        { me: "妈，我没事。" },
+        { t: "没事就好。别熬夜，听见没。" },
+        { t: "有事一定跟家里说。" }
+      ]
+    },
+    {
+      id: "family", name: "一家人（12）", letter: "家", color: "#4f8a5b",
+      last: "二姨：这孩子又在熬夜", time: "22:47", divider: "今天 22:31",
+      messages: [
+        { who: "二姨", t: "刚看到新闻，云顶小区那个案子又有人写了。当年我还真信了那个人的深情人设，还在网上给他加油打气呢。现在回想起来，真是倒吸一口凉气。" },
+        { who: "二姨", card: { title: "当年在火灾现场痛哭的男人，三年后被拍到一家三口", src: "匿名投稿", img: "assets/paparazzi_family.jpg" } },
+        { who: "妈妈", t: "别在群里说这个，孩子在做这个稿子。" },
+        { who: "三舅", t: "做记者辛苦，注意身体。" },
+        { who: "爸爸", t: "她心里有数。" },
+        { me: "看到了，我挺好的。" },
+        { who: "二姨", t: "好什么好，这孩子又在熬夜。" }
+      ]
+    }
+  ];
+
+  var state = { round:1, fear:0, clues:[], over:false, stranger:"", strangerUnread:0, strangerDone:false };
+  var newsEvidence = [], memoHintShown = false, replyHintShown = false, interviewStarted = false, pendingResume = false;
+  var busy = false, typing = false, skipTyping = false, session = 0;
+  var lastTier = "calm";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screenEl = $("screen"), phoneEl = $("phone"), chatEl = $("chat"), optionsEl = $("options");
+  var headName = $("headName"), headStatusText = $("headStatusText");
+  var sbTime = $("sbTime"), toastEl = $("toast");
+  var introEl = $("intro"), endingEl = $("ending");
+  var sheetEl = $("sheet"), sheetMask = $("sheetMask"), menuEl = $("menu");
+  var flashEl = $("flash");
+
+  /* ================= 机制 ================= */
+  function thresholds(n){
+    var calm = Math.max(2, n);
+    if (n <= 4) return { calm: calm, tense: Infinity, brk: Infinity, sealed: true };
+    return {
+      calm: calm,
+      tense: Math.round(10 + 1.3 * (n - 1)),
+      brk: n === FINAL_ROUND ? 47 : Math.round(20 + 1.6 * (n - 1)),
+      sealed: false
+    };
+  }
+  function gainOf(n, type){
+    if (type === "gentle") return 0;
+    var base = n <= 6 ? 1 : (n <= 12 ? 2 : 3);
+    return type === "normal" ? base : base + 2;
+  }
+  function tierOf(n, f){
+    var t = thresholds(n);
+    if (f >= t.brk) return "brk";
+    if (f >= t.tense) return "frantic";
+    if (f >= t.calm) return "tense";
+    return "calm";
+  }
+  function replyFor(opt, tier){
+    var r = opt.replies || {};
+    return r[tier] || r.tense || r.calm || "……";
+  }
+  function questionOf(round, opt){
+    if(round.isFinal && opt.special && state.clues.indexOf("旧手机") > -1){
+      return "争执、车库里的托付、那笔转给保安的八万块、旧手机里和珊珊的聊天、她藏起来的离婚协议、珊珊肚子里的孩子、两通没有接的电话、楼下站着的四十分钟、那张多出一个人来的画，还有那个还在等爷爷的孩子——那场火，是你让他放的。你就在楼下看着。不是吗？";
+    }
+    return opt.q;
+  }
+  function coreCount(){
+    return state.clues.filter(function(c){ return CORE_CLUES.indexOf(c) > -1; }).length;
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ================= 存档 ================= */
+  function save(){
+    try{
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        round: state.round, fear: state.fear, clues: state.clues, over: state.over,
+        stranger: state.stranger, strangerUnread: state.strangerUnread, strangerDone: !!state.strangerDone
+      }));
+    }catch(e){}
+  }
+  function loadSave(){
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return null;
+      var d = JSON.parse(raw);
+      if(!d || d.over || d.round <= 1 || d.round > TOTAL_ROUNDS) return null;
+      return d;
+    }catch(e){ return null; }
+  }
+  function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+  /* ================= 提示 ================= */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 2000);
+  }
+
+  /* ================= 情绪视觉 ================= */
+  function setTier(tier){
+    if(tier === "brk") tier = "frantic";
+    screenEl.dataset.tier = tier;
+    if(tier === "frantic" && lastTier !== "frantic"){
+      quake();
+      flash(0.7);
+    }
+    lastTier = tier;
+  }
+  function quake(){
+    phoneEl.classList.remove("quake");
+    void phoneEl.offsetWidth;
+    phoneEl.classList.add("quake");
+    setTimeout(function(){ phoneEl.classList.remove("quake"); }, 720);
+  }
+  function flash(strength){
+    flashEl.style.opacity = "0";
+    flashEl.classList.remove("on");
+    void flashEl.offsetWidth;
+    flashEl.style.opacity = "";
+    flashEl.classList.add("on");
+  }
+  function updateMood(){
+    setTier(tierOf(state.round, state.fear));
+    save();
+  }
+
+  /* ================= 聊天渲染 ================= */
+  function scrollBottom(){ chatEl.scrollTop = chatEl.scrollHeight; }
+
+  function addTimeDivider(text){
+    var d = document.createElement("div");
+    d.className = "time-div";
+    d.textContent = text;
+    chatEl.appendChild(d);
+    scrollBottom();
+  }
+  function addSystem(text, tone){
+    var d = document.createElement("div");
+    d.className = "sys" + (tone ? " " + tone : "");
+    d.textContent = text;
+    chatEl.appendChild(d);
+    scrollBottom();
+  }
+  function addPlayerMsg(text){
+    var row = document.createElement("div");
+    row.className = "msg me";
+    var av = document.createElement("div");
+    av.className = "wx-avatar me";
+    var b = document.createElement("div");
+    b.className = "bubble";
+    b.textContent = text;
+    row.appendChild(av); row.appendChild(b);
+    chatEl.appendChild(row);
+    scrollBottom();
+  }
+  function addPlayerImage(src, cap){
+    return new Promise(function(resolve){
+      var row = document.createElement("div");
+      row.className = "msg me";
+      var av = document.createElement("div");
+      av.className = "wx-avatar me";
+      var b = document.createElement("div");
+      b.className = "bubble img";
+      var im = document.createElement("img");
+      im.alt = "我发去一张图片";
+      im.src = src;
+      var done = false;
+      function finish(){
+        if(done) return;
+        done = true;
+        scrollBottom();
+        resolve();
+      }
+      im.addEventListener("load", function(){ setTimeout(finish, 420); });
+      im.addEventListener("error", finish);
+      b.appendChild(im);
+      if(cap){
+        var c = document.createElement("span");
+        c.className = "img-cap";
+        c.textContent = cap;
+        b.appendChild(c);
+      }
+      row.appendChild(av); row.appendChild(b);
+      chatEl.appendChild(row);
+      scrollBottom();
+      setTimeout(finish, 3200);
+    });
+  }
+  async function playRoundPre(round, mySession){
+    var list = round.pre || [];
+    for(var i = 0; i < list.length; i++){
+      if(mySession !== session) return;
+      var p = list[i];
+      if(p.t === "me"){
+        addPlayerMsg(p.text);
+        await wait(p.wait || 650);
+      }else if(p.t === "img"){
+        await addPlayerImage(p.src, p.cap);
+        await wait(p.wait || 450);
+      }else if(p.t === "npc"){
+        await npcSay(p.text);
+        await wait(p.wait || 600);
+      }else if(p.t === "sys"){
+        addSystem(p.text, p.tone || "note");
+        await wait(p.wait || 750);
+      }
+    }
+    await wait(260);
+  }
+  function typeText(el, text, speed){
+    return new Promise(function(resolve){
+      typing = true; skipTyping = false;
+      var i = 0;
+      el.textContent = "";
+      var cursor = document.createElement("span");
+      cursor.className = "cursor";
+      el.appendChild(cursor);
+      function tick(){
+        if(skipTyping){
+          el.textContent = text;
+          typing = false; scrollBottom(); resolve(); return;
+        }
+        i += 2;
+        el.textContent = text.slice(0, i);
+        el.appendChild(cursor);
+        scrollBottom();
+        if(i >= text.length){
+          el.textContent = text;
+          typing = false; scrollBottom(); resolve(); return;
+        }
+        setTimeout(tick, speed);
+      }
+      setTimeout(tick, speed);
+    });
+  }
+  async function npcSay(text, opts){
+    opts = opts || {};
+    setHeadStatus("typing");
+
+    var row = document.createElement("div");
+    row.className = "msg npc";
+    var av = document.createElement("div");
+    av.className = "wx-avatar npc";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    row.appendChild(av); row.appendChild(bubble);
+    chatEl.appendChild(row);
+    scrollBottom();
+
+    if(!opts.fast){
+      bubble.className = "bubble typing-bubble";
+      bubble.innerHTML = '<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
+      await wait(520 + Math.min(950, text.length * 8));
+      bubble.className = "bubble";
+      bubble.innerHTML = "";
+    }
+    await typeText(bubble, text, opts.fast ? 15 : 16);
+    setHeadStatus("on");
+    return bubble;
+  }
+  function setHeadStatus(mode){
+    headStatusText.className = "nav-status" + (mode === "typing" ? " typing" : "");
+    headStatusText.textContent = mode === "typing" ? "对方正在输入…" : (mode === "off" ? "已离线" : "在线");
+  }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* ================= 图片消息 / 跳脸 ================= */
+  function npcImage(src, cap){
+    return new Promise(function(resolve){
+      var done = false;
+      function finish(){ if(done) return; done = true; resolve(); }
+      var row = document.createElement("div");
+      row.className = "msg npc";
+      var av = document.createElement("div");
+      av.className = "wx-avatar npc";
+      var bubble = document.createElement("div");
+      bubble.className = "bubble img";
+      var im = document.createElement("img");
+      im.alt = "对方发来一张图片";
+      im.src = src;
+      im.addEventListener("load", function(){ scrollBottom(); setTimeout(finish, 260); });
+      im.addEventListener("error", finish);
+      bubble.appendChild(im);
+      if(cap){
+        var c = document.createElement("span");
+        c.className = "img-cap";
+        c.textContent = cap;
+        bubble.appendChild(c);
+      }
+      row.appendChild(av); row.appendChild(bubble);
+      chatEl.appendChild(row);
+      scrollBottom();
+      setHeadStatus("on");
+      setTimeout(finish, 2600);
+    });
+  }
+  function jumpscare(src, dur){
+    var el = document.createElement("div");
+    el.className = "jump";
+    var im = document.createElement("img");
+    im.alt = "";
+    im.src = src;
+    el.appendChild(im);
+    screenEl.appendChild(el);
+    quake();
+    flash(1);
+    SFX.sting();
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        el.classList.add("out");
+        setTimeout(function(){ el.remove(); resolve(); }, 360);
+      }, dur || 520);
+    });
+  }
+  function flicker(ms){
+    screenEl.classList.remove("flicker");
+    void screenEl.offsetWidth;
+    screenEl.classList.add("flicker");
+    setTimeout(function(){ screenEl.classList.remove("flicker"); }, ms || 700);
+  }
+  async function runBeats(beats, mySession){
+    if(!beats || !beats.length) return;
+    for(var i = 0; i < beats.length; i++){
+      if(mySession !== session) return;
+      var b = beats[i];
+      if(b.t === "say"){
+        await npcSay(b.text, { fast: !!b.fast });
+      }else if(b.t === "img"){
+        SFX.whisper();
+        await npcImage(b.src, b.cap);
+      }else if(b.t === "sys"){
+        addSystem(b.text, b.tone);
+        if(b.tone === "warn") SFX.vibrate();
+        await wait(b.wait || 420);
+      }else if(b.t === "jump"){
+        await jumpscare(b.src, b.dur);
+        await wait(b.wait || 260);
+      }else if(b.t === "flicker"){
+        flicker(b.dur);
+        await wait(b.dur || 700);
+      }else if(b.t === "wait"){
+        await wait(b.ms || 400);
+      }
+      if(b.after) await wait(b.after);
+    }
+  }
+  function refreshRealClock(){
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    var k = $("ovKicker");
+    if(k) k.textContent = "现在 · " + hh + ":" + mm;
+  }
+
+  /* ================= 线索 ================= */
+  function collectClue(name, quiet){
+    if(!name || state.clues.indexOf(name) > -1) return false;
+    state.clues.push(name);
+    if(!quiet) addClueNotice(name);
+    toast("已存入备忘录：" + name);
+    renderSheet();
+    updateMood();
+    hintMemoLocation(false);
+    if(optionsEl.classList.contains("show")) renderOptions();
+    return true;
+  }
+  function attachReplyClue(bubble, clue){
+    if(!bubble || !clue) return;
+    var names = clue instanceof Array ? clue : [clue];
+    if(!names.length) return;
+    var esc = function(s){
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    };
+    var spanHTML = function(name){
+      return '<span class="ev reply-ev" role="button" tabindex="0">' + esc(name) + '</span>';
+    };
+    var full = bubble.textContent;
+    if(names.length === 1){
+      var only = names[0];
+      var idx = full.indexOf(only);
+      if(idx > -1){
+        bubble.innerHTML = esc(full.slice(0, idx)) + spanHTML(only) + esc(full.slice(idx + only.length));
+      }else{
+        bubble.innerHTML = esc(full) + '<br>' + spanHTML(only);
+      }
+    }else{
+      bubble.innerHTML = esc(full) + '<br>' + names.map(spanHTML).join('　');
+    }
+    if(!replyHintShown){
+      replyHintShown = true;
+      addSystem("点击对话里的黄色标记，可以把关键信息存进备忘录", "note");
+    }
+    Array.prototype.forEach.call(bubble.querySelectorAll(".reply-ev"), function(el){
+      var name = el.textContent;
+      if(state.clues.indexOf(name) > -1) el.classList.add("got");
+      function take(e){
+        if(e) e.stopPropagation();
+        if(state.clues.indexOf(name) > -1){ toast("已在备忘录中"); return; }
+        if(collectClue(name, true)) el.classList.add("got");
+      }
+      el.addEventListener("click", take);
+      el.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); take(e); }
+      });
+    });
+  }
+  function addClueNotice(name){
+    var d = document.createElement("div");
+    d.className = "sys clue-line";
+    d.innerHTML = '已存入备忘录：<span class="ev got">' + name + '</span>';
+    chatEl.appendChild(d);
+    scrollBottom();
+  }
+  function collectNewsEvidence(name){
+    if(!name) return;
+    if(newsEvidence.indexOf(name) > -1){ toast("已在备忘录中"); return; }
+    newsEvidence.push(name);
+    state.clues = newsEvidence.slice();
+    try{ sessionStorage.setItem(NEWS_KEY, JSON.stringify(newsEvidence)); }catch(e){}
+    var el = document.querySelector('#news .ev[data-ev="' + name + '"]');
+    if(el) el.classList.add("got");
+    renderSheet();
+    toast("已存入备忘录：" + name);
+    hintMemoLocation(true);
+  }
+  function hintMemoLocation(fromNews){
+    if(memoHintShown) return;
+    memoHintShown = true;
+    if(fromNews){
+      $("newsMemo").classList.add("hint");
+      $("memoTip").classList.add("show");
+      setTimeout(function(){
+        $("newsMemo").classList.remove("hint");
+        $("memoTip").classList.remove("show");
+      }, 2600);
+    }else{
+      $("menuBtn").classList.add("hint");
+      $("memoCallout").classList.add("show");
+      setTimeout(function(){
+        $("menuBtn").classList.remove("hint");
+        $("memoCallout").classList.remove("show");
+      }, 2600);
+    }
+  }
+  function renderSheet(){
+    var list = $("clueList");
+    var got = 0;
+    list.innerHTML = "";
+    CLUE_LIB.forEach(function(c, i){
+      var has = state.clues.indexOf(c.name) > -1;
+      if(has) got++;
+      var item = document.createElement("div");
+      item.className = "clue-item" + (has ? "" : " unknown");
+      var nameHtml = has
+        ? '<span class="clue-name"><span class="ev got">' + c.name + '</span></span>'
+        : '<span class="clue-name">未记录</span>';
+      item.innerHTML = '<span class="clue-idx">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<div class="clue-body">' + nameHtml +
+        '<div class="clue-desc">' + (has ? c.desc : "＿＿＿＿＿＿＿＿") + '</div></div>';
+      list.appendChild(item);
+    });
+    $("sheetCount").textContent = got + " / " + CLUE_LIB.length;
+  }
+  function openSheet(){
+    menuEl.classList.remove("show");
+    renderSheet();
+    sheetMask.classList.add("open");
+    sheetEl.classList.add("open");
+  }
+  function closeSheet(){
+    sheetMask.classList.remove("open");
+    sheetEl.classList.remove("open");
+  }
+
+  /* ================= 微信消息列表 ================= */
+  function renderWxList(){
+    var list = $("wxList");
+    list.innerHTML = "";
+    var started = interviewStarted;
+    var rows = [{
+      id: "interview", name: "老婆孩子在天堂", letter: "天", color: "#2a2a2a",
+      last: started ? "（采访进行中）" : "新朋友：我是当年那场火的当事人",
+      time: started ? sbTime.textContent : "03:07", live: started
+    }].concat(WX_CONTACTS);
+    if(state.stranger === "accepted"){
+      rows.splice(1, 0, {
+        id: "stranger", name: "晚", img: "assets/stranger_ava.jpg", color: "#2b1d1d",
+        last: state.strangerDone ? "信号中断：该好友可能不存在" : (state.strangerUnread ? "我和我的孩子好痛苦" : "你把我一个人留在那儿。"),
+        time: state.strangerDone ? "已断开" : "现在",
+        badge: (!state.strangerDone && state.strangerUnread) ? (state.strangerUnread > 9 ? "99+" : state.strangerUnread) : ""
+      });
+    }
+    rows.forEach(function(c){
+      var row = document.createElement("div");
+      row.className = "wx-row" + (c.live ? " live" : "") + (c.badge ? " unread" : "");
+      var avaHtml = c.img
+        ? '<div class="wx-ava"><img src="' + c.img + '" alt=""></div>'
+        : '<div class="wx-ava" style="background:' + c.color + '">' + c.letter + '</div>';
+      row.innerHTML = avaHtml +
+        (c.badge ? '<span class="wx-badge">' + c.badge + '</span>' : '') +
+        '<div class="wx-meta">' +
+          '<div class="wx-line1"><span class="wx-name">' + c.name + '</span>' +
+          '<span class="wx-time">' + c.time + '</span></div>' +
+          '<div class="wx-last">' + c.last + '</div>' +
+        '</div>';
+      row.addEventListener("click", function(){
+        if(c.id === "interview"){
+          if(!interviewStarted){ startInterview(); }
+          else if(pendingResume){ resumeInterview(); }
+          closeWxHome();
+          return;
+        }
+        if(c.id === "stranger"){ openStrangerChat(); return; }
+        openWxLog(c);
+      });
+      list.appendChild(row);
+    });
+    updateStrangerDot();
+  }
+  function openArticle(){
+    $("article").classList.add("show");
+    $("article").setAttribute("aria-hidden", "false");
+  }
+  function closeArticle(){
+    $("article").classList.remove("show");
+    $("article").setAttribute("aria-hidden", "true");
+  }
+  function openWxHome(){
+    menuEl.classList.remove("show");
+    $("wxLog").classList.remove("show");
+    $("wxLog").setAttribute("aria-hidden", "true");
+    $("wxHome").classList.add("show");
+    $("wxHome").setAttribute("aria-hidden", "false");
+    renderWxList();
+  }
+  function closeWxHome(){
+    $("wxHome").classList.remove("show");
+    $("wxLog").classList.remove("show");
+    $("wxHome").setAttribute("aria-hidden", "true");
+    $("wxLog").setAttribute("aria-hidden", "true");
+  }
+  function openWxLog(c){
+    $("wxLogName").textContent = c.name;
+    var body = $("wxLogBody");
+    body.innerHTML = "";
+    if(c.divider){
+      var td = document.createElement("div");
+      td.className = "time-div";
+      td.textContent = c.divider;
+      body.appendChild(td);
+    }
+    c.messages.forEach(function(m){
+      var isMe = !!m.me;
+      var row = document.createElement("div");
+      row.className = "msg " + (isMe ? "me" : "npc");
+      var av = document.createElement("div");
+      av.className = "wx-ava sm";
+      av.textContent = isMe ? "我" : c.letter;
+      av.style.background = isMe ? "#35424a" : c.color;
+      var wrap = document.createElement("div");
+      wrap.className = "wx-msgwrap";
+      if(!isMe && m.who){
+        var sp = document.createElement("span");
+        sp.className = "wx-sender";
+        sp.textContent = m.who;
+        wrap.appendChild(sp);
+      }
+      var b = document.createElement("div");
+      if(m.card){
+        b.className = "bubble wx-card";
+        b.setAttribute("role", "button");
+        b.tabIndex = 0;
+        var art = document.createElement("div");
+        art.className = "wx-art";
+        var info = document.createElement("div");
+        info.className = "wx-art-info";
+        var at = document.createElement("div");
+        at.className = "wx-art-title";
+        at.textContent = m.card.title;
+        var as = document.createElement("div");
+        as.className = "wx-art-src";
+        as.textContent = m.card.src;
+        info.appendChild(at);
+        info.appendChild(as);
+        art.appendChild(info);
+        var im = document.createElement("img");
+        im.className = "wx-art-thumb";
+        im.src = m.card.img;
+        im.alt = "";
+        art.appendChild(im);
+        b.appendChild(art);
+        b.addEventListener("click", openArticle);
+        b.addEventListener("keydown", function(e){
+          if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openArticle(); }
+        });
+      }else{
+        b.className = "bubble";
+        var txt = isMe ? m.me : m.t;
+        var evs = !isMe ? (m.evs || (m.ev ? [m.ev] : [])) : [];
+        var rest = txt, out = "", hit = false;
+        while(evs.length){
+          var best = -1, term = "";
+          for(var i = 0; i < evs.length; i++){
+            var p = rest.indexOf(evs[i]);
+            if(p > -1 && (best < 0 || p < best)){ best = p; term = evs[i]; }
+          }
+          if(best < 0) break;
+          out += rest.slice(0, best);
+          out += '<span class="ev" data-wxev="' + term + '" role="button" tabindex="0">' + term + '</span>';
+          rest = rest.slice(best + term.length);
+          hit = true;
+        }
+        if(hit){ b.innerHTML = out + rest; }
+        else{ b.textContent = txt; }
+      }
+      wrap.appendChild(b);
+      row.appendChild(av);
+      row.appendChild(wrap);
+      body.appendChild(row);
+    });
+    Array.prototype.forEach.call(body.querySelectorAll(".ev[data-wxev]"), function(el){
+      function take(){
+        var name = el.getAttribute("data-wxev");
+        if(state.clues.indexOf(name) > -1){ toast("已在备忘录中"); return; }
+        state.clues.push(name);
+        el.classList.add("got");
+        renderSheet();
+        save();
+        toast("已存入备忘录：" + name);
+      }
+      el.addEventListener("click", take);
+      el.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); take(); }
+      });
+    });
+    $("wxHome").classList.remove("show");
+    $("wxHome").setAttribute("aria-hidden", "true");
+    $("wxLog").classList.add("show");
+    $("wxLog").setAttribute("aria-hidden", "false");
+    body.scrollTop = 0;
+  }
+
+  /* ================= 陌生人「晚」 ================= */
+  var STRANGER_MSGS = [
+    { t: "是我。" },
+    { t: "你把我一個人留在那兒。", trad: true },
+    { t: "我和我的孩子好痛苦" },
+    { t: "我和我的孩子好痛苦" },
+    { t: "我和我的孩子好痛苦" },
+    { t: "你聽得到嗎。", trad: true, wait: 600 },
+    { t: "我早就發現你和那個女人的事了。", trad: true, wait: 1200 },
+    { t: "你身上有她的味道。洗不掉。", trad: true, wait: 900 },
+    { t: "你跟我坦白的那天晚上，她已經懷孕了。", trad: true, ev: [{ w: "懷孕", clue: "怀孕" }], wait: 1500 },
+    { t: "我沒哭。我只是去擬了離婚協議。", trad: true, ev: [{ w: "離婚協議", clue: "离婚协议" }], wait: 1500 },
+    { t: "我想帶孩子走。離開這場噩夢。", trad: true, wait: 900 },
+    { t: "協議我藏在孩子的畫箱最下面。再過兩天，我們就走了。", trad: true, wait: 1300 },
+    { t: "可是那天晚上，火先來了。", trad: true, wait: 1600 },
+    { t: "火從客廳燒起來。我先聞到煙。", trad: true },
+    { t: "我去抱孩子。門打不開。", trad: true, wait: 900 },
+    { t: "寶寶一直在叫爸爸。她說她好燙。", trad: true, wait: 1000 },
+    { t: "我給你打電話。第一通，你按掉。第二通，你看著它響完。", trad: true, wait: 1500 },
+    { t: "你在樓下。我看見你了。", trad: true, wait: 1400 },
+    { t: "四十分鐘。你站了四十分鐘。", trad: true, wait: 1200 },
+    { t: "你看著我們燒。", trad: true, wait: 1600 },
+    { t: "孩子的哭聲停下來的時候，你還在看。", trad: true, wait: 1300 },
+    { t: "老張的錢，收到了嗎。", trad: true },
+    { t: "你和珊珊算過我們的房子。", trad: true, wait: 1000 },
+    { img: "assets/chat_handprint.jpg", cap: "我們的門。你認得嗎。" },
+    { t: "我們好痛。", trad: true },
+    { t: "𪚥𪚥𪚥𪚥" },
+    { t: "龘龘龘龘龘" },
+    { t: "爩爩爩" },
+    { t: "𰻝𰻝𰻝𰻝" },
+    { t: "䰟䰟䰟 救我 救我 救我 救我", trad: true, wait: 900 },
+    { t: "你聽不懂也沒關係。我們說給你聽。", trad: true },
+    { voice: "scream", dur: "2″", wait: 1200 },
+    { t: "她醒過來了。", trad: true, wait: 700 },
+    { img: "assets/chat_girl.jpg", cap: "寶寶一直在這個角落等你。" },
+    { voice: "girlcry", dur: "3″", wait: 1500 },
+    { t: "她哭累了。", trad: true },
+    { t: "他們把我裝進盒子裡。你站在最前面哭。", trad: true, wait: 1200 },
+    { t: "你哭得很好看。所有人都心疼你。", trad: true, wait: 900 },
+    { t: "你拿我作秀。拿我的孩子作秀。", trad: true, wait: 1200 },
+    { t: "你請人來做法事。七盞燈。符紙。鎖鏈。", trad: true, wait: 1000 },
+    { t: "他們說那是超度。", trad: true, wait: 900 },
+    { t: "不是。那是鎮魂。", trad: true, ev: [{ w: "鎮魂", clue: "镇魂" }], wait: 1600 },
+    { t: "把我按住。不讓我回來。", trad: true, wait: 1000 },
+    { t: "你在山廟後山封了一口井。井底壓著我的名字。", trad: true, wait: 1300 },
+    { t: "你以為鎖住井，就鎖住我。", trad: true, wait: 1100 },
+    { t: "我每天都在死。火燒到喉嚨。再一次。再一次。", trad: true, wait: 1400 },
+    { t: "我不得往生。", trad: true, wait: 1600 },
+    { t: "因為你還要靠我，活得像個好人。", trad: true, wait: 1200 },
+    { t: "你現在的家好暖和。", trad: true },
+    { t: "她穿我的拖鞋。她睡我的位置。", trad: true },
+    { t: "你叫她老婆。", trad: true, wait: 900 },
+    { t: "那我呢。我們呢。", trad: true, wait: 1300 },
+    { img: "assets/chat_burn1.jpg", cap: "你看見我了嗎。" },
+    { t: "我就站在你後面。", trad: true, wait: 900 },
+    { t: "別回頭。", trad: true, wait: 1400 },
+    { sys: "你打了一行字，又删掉了。" },
+    { t: "明天，我們一起回家。", trad: true, wait: 1100 },
+    { t: "你下個月要走？帶上我們。", trad: true, wait: 1400 },
+    { sys: "信号正在中断……" }
+  ];
+
+  /* ================= 音效系统（Web Audio 合成，无外部音频文件） ================= */
+  var SFX = (function(){
+    var ctx = null, master = null, mute = false, vol = 0.7;
+    var last = {};
+    try{
+      var cfg = JSON.parse(localStorage.getItem("record_sound_v1") || "null");
+      if(cfg){
+        mute = !!cfg.muted;
+        if(typeof cfg.vol === "number") vol = Math.max(0, Math.min(1, cfg.vol));
+      }
+    }catch(e){}
+    function persist(){
+      try{ localStorage.setItem("record_sound_v1", JSON.stringify({ muted: mute, vol: vol })); }catch(e){}
+    }
+    function ensure(){
+      var C = window.AudioContext || window.webkitAudioContext;
+      if(!C) return null;
+      if(!ctx){
+        ctx = new C();
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -26; comp.knee.value = 32; comp.ratio.value = 5;
+        comp.attack.value = 0.008; comp.release.value = 0.32;
+        var tone = ctx.createBiquadFilter();
+        tone.type = "lowpass"; tone.frequency.value = 5200; tone.Q.value = 0.4;
+        var shelf = ctx.createBiquadFilter();
+        shelf.type = "highshelf"; shelf.frequency.value = 2600; shelf.gain.value = -5;
+        master = ctx.createGain();
+        master.gain.value = mute ? 0 : vol;
+        master.connect(tone); tone.connect(shelf); shelf.connect(comp); comp.connect(ctx.destination);
+      }
+      if(ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+    function gate(name, gap){
+      if(mute) return null;
+      var c = ensure();
+      if(!c) return null;
+      var now = c.currentTime;
+      if(last[name] && now - last[name] < (gap || 60)) return null;
+      last[name] = now;
+      return c;
+    }
+    function setMute(v){
+      mute = !!v;
+      if(master && ctx){
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(mute ? 0 : vol, ctx.currentTime, 0.02);
+      }
+      persist();
+    }
+    function setVol(v){
+      vol = Math.max(0, Math.min(1, v));
+      if(master && ctx && !mute){
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(vol, ctx.currentTime, 0.02);
+      }
+      persist();
+    }
+    function click(){
+      var c = gate("click", 40); if(!c) return;
+      var t = c.currentTime;
+      var src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.05);
+      var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 700;
+      var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1650; bp.Q.value = 0.8;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t); src.stop(t + 0.05);
+      var o = c.createOscillator(), og = c.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(210, t);
+      o.frequency.exponentialRampToValueAtTime(110, t + 0.035);
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.exponentialRampToValueAtTime(0.03, t + 0.006);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      o.connect(og); og.connect(master);
+      o.start(t); o.stop(t + 0.06);
+    }
+    function notify(){
+      var c = gate("notify", 600); if(!c) return;
+      var t = c.currentTime;
+      [[1046.5, 0, 0.14], [783.99, 0.15, 0.24]].forEach(function(n){
+        var s = t + n[1], d = n[2];
+        var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+        o.type = "sine"; o.frequency.value = n[0];
+        o2.type = "sine"; o2.frequency.value = n[0] * 2.01;
+        lp.type = "lowpass"; lp.frequency.value = 3200;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(0.05, s + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+        var g2 = c.createGain(); g2.gain.value = 0.08;
+        o.connect(g); o2.connect(g2); g2.connect(g);
+        g.connect(lp); lp.connect(master);
+        o.start(s); o.stop(s + d + 0.02);
+        o2.start(s); o2.stop(s + d + 0.02);
+      });
+    }
+    function vibrate(times){
+      var c = gate("vibrate", 300); if(!c) return;
+      var t = c.currentTime, n = times || 2;
+      for(var i = 0; i < n; i++){
+        var s = t + i * 0.19;
+        var o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+        o.type = "square";
+        o.frequency.value = 46;
+        lp.type = "lowpass"; lp.frequency.value = 190;
+        var am = c.createOscillator(), amg = c.createGain();
+        am.type = "sine"; am.frequency.value = 31; amg.gain.value = 0.03;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.linearRampToValueAtTime(0.05, s + 0.02);
+        g.gain.linearRampToValueAtTime(0.038, s + 0.1);
+        g.gain.linearRampToValueAtTime(0.0001, s + 0.14);
+        o.connect(lp); lp.connect(g);
+        am.connect(amg); amg.connect(g.gain);
+        g.connect(master);
+        o.start(s); o.stop(s + 0.15);
+        am.start(s); am.stop(s + 0.15);
+        var src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.14);
+        var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 260; bp.Q.value = 1.6;
+        var ng = c.createGain();
+        ng.gain.setValueAtTime(0.0001, s);
+        ng.gain.linearRampToValueAtTime(0.015, s + 0.02);
+        ng.gain.linearRampToValueAtTime(0.0001, s + 0.12);
+        src.connect(bp); bp.connect(ng); ng.connect(master);
+        src.start(s); src.stop(s + 0.14);
+      }
+    }
+    function heartbeat(level){
+      var c = gate("heartbeat", 800); if(!c) return;
+      var t = c.currentTime, amp = 0.09 + 0.06 * (level || 0.6);
+      for(var i = 0; i < 2; i++){
+        var s = t + i * 0.33, a = amp * (i ? 0.62 : 1);
+        var o = c.createOscillator(), og = c.createGain(), lp = c.createBiquadFilter();
+        o.type = "sine";
+        o.frequency.setValueAtTime(62, s);
+        o.frequency.exponentialRampToValueAtTime(34, s + 0.2);
+        lp.type = "lowpass"; lp.frequency.value = 180;
+        og.gain.setValueAtTime(0.0001, s);
+        og.gain.exponentialRampToValueAtTime(a, s + 0.02);
+        og.gain.exponentialRampToValueAtTime(0.0001, s + 0.28);
+        o.connect(lp); lp.connect(og); og.connect(master);
+        o.start(s); o.stop(s + 0.3);
+        var src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.2);
+        var blp = c.createBiquadFilter(); blp.type = "lowpass"; blp.frequency.value = 120;
+        var ng = c.createGain();
+        ng.gain.setValueAtTime(0.0001, s);
+        ng.gain.exponentialRampToValueAtTime(a * 0.5, s + 0.015);
+        ng.gain.exponentialRampToValueAtTime(0.0001, s + 0.18);
+        src.connect(blp); blp.connect(ng); ng.connect(master);
+        src.start(s); src.stop(s + 0.2);
+      }
+    }
+    function sob(){
+      var c = gate("sob", 2400); if(!c) return;
+      var t = c.currentTime, dur = 2.6;
+      var o = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(320, t);
+      vib.type = "sine"; vib.frequency.value = 5.2; vg.gain.value = 12;
+      vib.connect(vg); vg.connect(o.frequency);
+      var bp1 = c.createBiquadFilter(), bp2 = c.createBiquadFilter();
+      bp1.type = "bandpass"; bp1.frequency.value = 700; bp1.Q.value = 3.2;
+      bp2.type = "bandpass"; bp2.frequency.value = 1350; bp2.Q.value = 3.6;
+      var mix = c.createGain(), g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      for(var j = 0; j < 5; j++){
+        var s = t + j * 0.5;
+        o.frequency.linearRampToValueAtTime(260, s + 0.24);
+        o.frequency.linearRampToValueAtTime(360, s + 0.42);
+        g.gain.linearRampToValueAtTime(0.05, s + 0.1);
+        g.gain.linearRampToValueAtTime(0.006, s + 0.34);
+      }
+      g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      o.connect(bp1); bp1.connect(mix);
+      o.connect(bp2); bp2.connect(mix);
+      mix.connect(g); g.connect(master);
+      o.start(t); o.stop(t + dur);
+      vib.start(t); vib.stop(t + dur);
+      var src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur);
+      var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1600;
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      for(var m = 0; m < 6; m++){
+        ng.gain.linearRampToValueAtTime(0.01, t + 0.26 + m * 0.45);
+        ng.gain.linearRampToValueAtTime(0.0001, t + 0.4 + m * 0.45);
+      }
+      src.connect(hp); hp.connect(ng); ng.connect(master);
+      src.start(t); src.stop(t + dur);
+    }
+    function sting(){
+      var c = gate("sting", 400); if(!c) return;
+      var t = c.currentTime;
+      var o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.7);
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(1300, t);
+      lp.frequency.exponentialRampToValueAtTime(200, t + 0.7);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+      o.connect(lp); lp.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.82);
+      [880, 1240, 1760].forEach(function(f, i){
+        var oo = c.createOscillator(), og = c.createGain();
+        oo.type = "triangle"; oo.frequency.value = f;
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.exponentialRampToValueAtTime(0.018 / (i + 1), t + 0.012);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        oo.connect(og); og.connect(master);
+        oo.start(t); oo.stop(t + 0.55);
+      });
+      var src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.6);
+      var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(2400, t);
+      bp.frequency.exponentialRampToValueAtTime(600, t + 0.5);
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.exponentialRampToValueAtTime(0.05, t + 0.015);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      src.connect(bp); bp.connect(ng); ng.connect(master);
+      src.start(t); src.stop(t + 0.6);
+    }
+    function whisper(){
+      var c = gate("whisper", 1600); if(!c) return;
+      var t = c.currentTime, dur = 1.4;
+      var src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur);
+      var f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+      f1.type = "bandpass";
+      f1.frequency.setValueAtTime(800, t);
+      f1.frequency.linearRampToValueAtTime(1300, t + dur);
+      f1.Q.value = 3;
+      f2.type = "bandpass";
+      f2.frequency.setValueAtTime(1900, t);
+      f2.frequency.linearRampToValueAtTime(1600, t + dur);
+      f2.Q.value = 3;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.028, t + 0.2);
+      g.gain.linearRampToValueAtTime(0.012, t + 0.7);
+      g.gain.linearRampToValueAtTime(0.024, t + 1.0);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      var lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = 4.2; lg.gain.value = 0.01;
+      lfo.connect(lg); lg.connect(g.gain);
+      var pan = c.createStereoPanner ? c.createStereoPanner() : null;
+      if(pan){
+        pan.pan.setValueAtTime(-0.55, t);
+        pan.pan.linearRampToValueAtTime(0.55, t + dur);
+        f1.connect(pan); f2.connect(pan); pan.connect(g);
+      }else{
+        f1.connect(g); f2.connect(g);
+      }
+      src.connect(f1); src.connect(f2);
+      g.connect(master);
+      src.start(t); src.stop(t + dur);
+      lfo.start(t); lfo.stop(t + dur);
+    }
+    return {
+      click: click, notify: notify, vibrate: vibrate, heartbeat: heartbeat, sob: sob, sting: sting, whisper: whisper,
+      setMute: setMute, setVol: setVol, isMuted: function(){ return mute; }, volume: function(){ return vol; },
+      ctx: ensure, out: function(){ ensure(); return master; }
+    };
+  })();
+  function noiseBuffer(ctx, sec){
+    var len = Math.floor(ctx.sampleRate * sec);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function getAudio(){ return SFX.ctx(); }
+  function playScream(){
+    var ctx = getAudio();
+    if(!ctx) return;
+    var t = ctx.currentTime, dur = 2.2;
+    var out = SFX.out();
+    var o = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(640, t);
+    o.frequency.exponentialRampToValueAtTime(1720, t + 0.16);
+    o.frequency.exponentialRampToValueAtTime(1300, t + 0.6);
+    o.frequency.exponentialRampToValueAtTime(880, t + 1.2);
+    o.frequency.exponentialRampToValueAtTime(210, t + dur);
+    vib.type = "sine"; vib.frequency.value = 6.2; vg.gain.value = 12;
+    vib.connect(vg); vg.connect(o.frequency);
+    var shaper = ctx.createWaveShaper();
+    var curve = new Float32Array(1024);
+    for(var i = 0; i < 1024; i++){
+      var x = i / 512 - 1;
+      curve[i] = Math.tanh(x * 2.2);
+    }
+    shaper.curve = curve;
+    var mix = ctx.createGain(); mix.gain.value = 0.7;
+    [[700, 4, 1], [1350, 4.5, 0.5], [2300, 5, 0.18]].forEach(function(f){
+      var bp = ctx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = f[0]; bp.Q.value = f[1];
+      var gg = ctx.createGain(); gg.gain.value = f[2];
+      o.connect(bp); bp.connect(gg); gg.connect(mix);
+    });
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.15, t + 0.07);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var lp = ctx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 3000;
+    o.connect(shaper); shaper.connect(mix); mix.connect(lp); lp.connect(g); g.connect(out);
+    o.start(t); o.stop(t + dur);
+    vib.start(t); vib.stop(t + dur);
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx, dur);
+    var bp2 = ctx.createBiquadFilter();
+    bp2.type = "bandpass"; bp2.frequency.value = 1900; bp2.Q.value = 0.8;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.06, t);
+    ng.gain.exponentialRampToValueAtTime(0.03, t + 0.8);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp2); bp2.connect(ng); ng.connect(out);
+    src.start(t); src.stop(t + dur);
+  }
+  function playGirlCry(){
+    var ctx = getAudio();
+    if(!ctx) return;
+    var t = ctx.currentTime, dur = 3.4;
+    var out = SFX.out();
+    var o = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(430, t);
+    for(var k = 0; k < 6; k++){
+      var s = t + k * 0.55;
+      o.frequency.linearRampToValueAtTime(300, s + 0.3);
+      o.frequency.linearRampToValueAtTime(470, s + 0.5);
+    }
+    vib.type = "sine"; vib.frequency.value = 5.6; vg.gain.value = 14;
+    vib.connect(vg); vg.connect(o.frequency);
+    var f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter();
+    f1.type = "bandpass"; f1.frequency.value = 900; f1.Q.value = 3.4;
+    f2.type = "bandpass"; f2.frequency.value = 1800; f2.Q.value = 4;
+    var mix = ctx.createGain(); mix.gain.value = 0.7;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    for(var j = 0; j < 6; j++){
+      g.gain.linearRampToValueAtTime(0.07, t + 0.14 + j * 0.55);
+      g.gain.linearRampToValueAtTime(0.012, t + 0.38 + j * 0.55);
+    }
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(f1); f1.connect(mix);
+    o.connect(f2); f2.connect(mix);
+    mix.connect(g); g.connect(out);
+    o.start(t); o.stop(t + dur);
+    vib.start(t); vib.stop(t + dur);
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx, dur);
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 1200;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    for(var m = 0; m < 6; m++){
+      ng.gain.linearRampToValueAtTime(0.012, t + 0.4 + m * 0.55);
+      ng.gain.linearRampToValueAtTime(0.0001, t + 0.5 + m * 0.55);
+    }
+    src.connect(hp); hp.connect(ng); ng.connect(out);
+    src.start(t); src.stop(t + dur);
+  }
+  function bindVoice(el){
+    function play(){
+      if(el.classList.contains("playing")) return;
+      el.classList.add("playing");
+      var isCry = el.getAttribute("data-voice") === "girlcry";
+      if(isCry) playGirlCry();
+      else playScream();
+      setTimeout(function(){ el.classList.remove("playing"); }, isCry ? 3600 : 2400);
+    }
+    el.addEventListener("click", play);
+    el.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); play(); }
+    });
+  }
+  function pushNotify(title, text, onClick){
+    SFX.notify();
+    SFX.vibrate();
+    var el = document.createElement("div");
+    el.className = "push" + (onClick ? " tappable" : "");
+    var stack = screenEl.querySelectorAll(".push").length;
+    el.style.top = (100 + stack * 62) + "px";
+    el.innerHTML = '<div class="push-ava"><img src="assets/stranger_ava.jpg" alt=""></div>' +
+      '<div class="push-meta"><em class="push-app">微信 · 现在</em><b>' + title + '</b><span>' + text + '</span></div>';
+    var dismiss = function(){
+      el.classList.remove("show");
+      setTimeout(function(){ el.remove(); }, 400);
+    };
+    if(onClick){
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      var go = function(e){
+        if(e) e.stopPropagation();
+        dismiss();
+        onClick();
+      };
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); }
+      });
+    }
+    screenEl.appendChild(el);
+    requestAnimationFrame(function(){ el.classList.add("show"); });
+    setTimeout(dismiss, onClick ? 6000 : 4200);
+  }
+  function updateStrangerDot(){
+    var dot = $("navDot");
+    if(!dot) return;
+    if(state.stranger === "accepted" && state.strangerUnread > 0) dot.classList.add("show");
+    else dot.classList.remove("show");
+  }
+  function showFriendRequest(){
+    if(state.stranger) return;
+    SFX.vibrate(3);
+    SFX.whisper();
+    $("freqMsg").textContent = "是我。孩子一直在哭。";
+    $("freqMsg").classList.remove("scare");
+    $("freqDeny").disabled = false;
+    $("freqAccept").disabled = false;
+    $("freq").classList.add("show");
+    $("freq").setAttribute("aria-hidden", "false");
+  }
+  function acceptStranger(denied){
+    if(state.stranger === "accepted"){
+      $("freq").classList.remove("show");
+      $("freq").setAttribute("aria-hidden", "true");
+      return;
+    }
+    state.stranger = "accepted";
+    state.strangerUnread = 37;
+    save();
+    $("freq").classList.remove("show");
+    $("freq").setAttribute("aria-hidden", "true");
+    renderWxList();
+    updateStrangerDot();
+    pushNotify("晚", denied ? "「晚」还是出现在了好友列表里。" : "「晚」已添加你为好友。", openStrangerChat);
+    pushNotify("晚", "我和我的孩子好痛苦", openStrangerChat);
+    setTimeout(function(){ pushNotify("晚", "[图片]", openStrangerChat); }, 1500);
+    setTimeout(function(){ pushNotify("晚", "[语音] 2″", openStrangerChat); }, 3000);
+  }
+  var strangerLock = false;
+
+  function strangerLostToast(){
+    toast("信号原因中断：该好友可能不存在");
+  }
+
+  function finishStrangerChat(){
+    strangerLock = false;
+    try{ SFX.whisper(); }catch(e){}
+    var body = $("wxLogBody");
+    var tail = document.createElement("div");
+    tail.className = "sys note";
+    tail.textContent = "对方已停止输入。看完可以点左上角返回。";
+    body.appendChild(tail);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function appendStrangerMsg(m){
+    var body = $("wxLogBody");
+    if(m.sys){
+      var s = document.createElement("div");
+      s.className = "sys note";
+      s.textContent = m.sys;
+      body.appendChild(s);
+      return;
+    }
+    var row = document.createElement("div");
+    row.className = "msg npc spam-in";
+    var av = document.createElement("div");
+    av.className = "wx-ava sm";
+    av.innerHTML = '<img src="assets/stranger_ava.jpg" alt="">';
+    var wrap = document.createElement("div");
+    wrap.className = "wx-msgwrap";
+    if(m.img){
+      var ib = document.createElement("div");
+      ib.className = "bubble img";
+      var im = document.createElement("img");
+      im.src = m.img;
+      im.alt = "";
+      im.loading = "lazy";
+      ib.appendChild(im);
+      if(m.cap){
+        var cap = document.createElement("span");
+        cap.className = "img-cap";
+        cap.textContent = m.cap;
+        ib.appendChild(cap);
+      }
+      wrap.appendChild(ib);
+    }else if(m.voice){
+      var vb = document.createElement("div");
+      vb.className = "bubble voice";
+      vb.setAttribute("data-voice", m.voice);
+      vb.setAttribute("role", "button");
+      vb.setAttribute("tabindex", "0");
+      var bars = "";
+      for(var k = 0; k < 8; k++){
+        bars += '<i style="height:' + (30 + Math.round(Math.random() * 70)) + '%"></i>';
+      }
+      vb.innerHTML = '<span class="vico">◖</span><span class="vwave">' + bars + '</span>' +
+        '<span class="vtime">' + (m.dur || "2″") + '</span>';
+      bindVoice(vb);
+      wrap.appendChild(vb);
+    }else{
+      var tb = document.createElement("div");
+      tb.className = "bubble" + (m.trad ? " trad" : "");
+      var evs = m.ev || [];
+      var rest = m.t, out = "", hit = false;
+      while(evs.length){
+        var best = -1, pick = null;
+        for(var i = 0; i < evs.length; i++){
+          var p = rest.indexOf(evs[i].w);
+          if(p > -1 && (best < 0 || p < best)){ best = p; pick = evs[i]; }
+        }
+        if(best < 0) break;
+        out += rest.slice(0, best) +
+          '<span class="ev" data-clue="' + pick.clue + '" role="button" tabindex="0">' + pick.w + '</span>';
+        rest = rest.slice(best + pick.w.length);
+        hit = true;
+      }
+      if(hit) tb.innerHTML = out + rest;
+      else tb.textContent = m.t;
+      if(hit){
+        tb.addEventListener("click", function(e){
+          var t = e.target.closest ? e.target.closest(".ev[data-clue]") : null;
+          if(!t || !tb.contains(t)) return;
+          var name = t.getAttribute("data-clue");
+          if(state.clues.indexOf(name) > -1){ toast("已在备忘录中"); return; }
+          if(collectClue(name, true)){ t.classList.add("got"); save(); }
+        });
+      }
+      wrap.appendChild(tb);
+    }
+    row.appendChild(av);
+    row.appendChild(wrap);
+    body.appendChild(row);
+  }
+
+  async function openStrangerChat(){
+    if(state.stranger !== "accepted") return;
+    if(state.strangerDone){ strangerLostToast(); return; }
+    if(strangerLock) return;
+    strangerLock = true;
+    state.strangerDone = true;
+    state.strangerUnread = 0;
+    save();
+    updateStrangerDot();
+    $("wxLogName").textContent = "晚";
+    var body = $("wxLogBody");
+    body.innerHTML = "";
+    var td = document.createElement("div");
+    td.className = "time-div";
+    td.textContent = "刚刚";
+    body.appendChild(td);
+    $("wxHome").classList.remove("show");
+    $("wxHome").setAttribute("aria-hidden", "true");
+    $("wxLog").classList.add("show");
+    $("wxLog").setAttribute("aria-hidden", "false");
+    body.scrollTop = 0;
+    for(var i = 0; i < STRANGER_MSGS.length; i++){
+      appendStrangerMsg(STRANGER_MSGS[i]);
+      body.scrollTop = body.scrollHeight;
+      var m = STRANGER_MSGS[i];
+      var d;
+      if(m.ev) d = 2100;                 // 证据词停留，留出点击时间
+      else if(m.voice) d = 2000;          // 语音条停留，可点击播放
+      else if(m.img) d = 1600;            // 图片停留
+      else d = m.wait ? Math.min(m.wait, 1000) : 420;
+      await wait(d);
+    }
+    await wait(600);
+    finishStrangerChat();
+  }
+
+  /* ================= 选项 ================= */
+  function hideOptions(){
+    optionsEl.classList.remove("show");
+    optionsEl.innerHTML = "";
+  }
+  function renderOptions(){
+    var round = ROUNDS[state.round - 1];
+    optionsEl.innerHTML = "";
+
+    var hint = document.createElement("div");
+    hint.className = "opt-hint";
+    hint.innerHTML = '<span>选择一句话发送</span><b>第 ' + round.n + ' / ' + TOTAL_ROUNDS + ' 轮</b>';
+    optionsEl.appendChild(hint);
+
+    shuffle(round.options).forEach(function(opt){
+      var locked = opt.lock === "core" && coreCount() < CORE_REQUIRED;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt" + (locked ? " locked" : "");
+      b.innerHTML = '<span class="opt-q">' + questionOf(round, opt) + '</span>' +
+        (locked ? '<span class="opt-note">你还没有足够的记录，问不出口。</span>' : '');
+      b.addEventListener("click", function(){
+        if(locked){ toast("你还没有足够的记录"); return; }
+        choose(opt);
+      });
+      optionsEl.appendChild(b);
+    });
+    optionsEl.classList.add("show");
+  }
+
+  /* ================= 回合 ================= */
+  async function beginRound(){
+    var round = ROUNDS[state.round - 1];
+    if(!round) return;
+    busy = false;
+    updateMood();
+
+    addTimeDivider(round.clock);
+    sbTime.textContent = round.clock;
+    if(round.n === 6){
+      sbTime.classList.add("glitch");
+      setTimeout(function(){ sbTime.classList.remove("glitch"); }, 1700);
+    }
+    (round.systems || []).forEach(function(s){
+      if(s.hold){
+        var node = document.createElement("div");
+        node.className = "sys " + (s.tone || "");
+        node.textContent = s.text;
+        chatEl.appendChild(node);
+        setTimeout(function(){ node.style.opacity = "0.35"; }, 4200);
+        scrollBottom();
+      }else{
+        addSystem(s.text, s.tone);
+      }
+    });
+
+    var mySession = session;
+    if(round.pre && round.pre.length){
+      await playRoundPre(round, mySession);
+      if(mySession !== session) return;
+    }
+
+    renderOptions();
+    scrollBottom();
+
+    if(round.n === 20 && !state.stranger){
+      var myS = session;
+      setTimeout(function(){
+        if(myS === session && !state.stranger && !state.over) showFriendRequest();
+      }, 1100);
+    }
+  }
+
+  async function choose(opt){
+    if(busy || state.over) return;
+    busy = true;
+    hideOptions();
+    SFX.click();
+
+    var mySession = session;
+    var round = ROUNDS[state.round - 1];
+    addPlayerMsg(questionOf(round, opt));
+
+    var tierBefore = tierOf(round.n, state.fear);
+    if(tierBefore !== "calm" && round.n >= 12){
+      if(opt.type === "sharp" || tierBefore === "frantic"){
+        SFX.heartbeat(tierBefore === "frantic" ? 1 : 0.6);
+      }
+      if(round.n >= 16 && opt.type !== "gentle" && tierBefore === "frantic"){
+        SFX.sob();
+      }
+    }
+    var g = gainOf(round.n, opt.type);
+    if(opt.special) g = 0;
+
+    var reply;
+    if(opt.special){
+      reply = opt.replies.special;
+    }else{
+      reply = replyFor(opt, tierBefore === "brk" ? "frantic" : tierBefore);
+    }
+
+    var replyParts = reply instanceof Array ? reply : [reply];
+    var replyBubble = null;
+    for(var pi = 0; pi < replyParts.length; pi++){
+      replyBubble = await npcSay(replyParts[pi], pi > 0 ? { fast:true } : undefined);
+      if(mySession !== session) return;
+    }
+
+    if(opt.clue) attachReplyClue(replyBubble, opt.clue);
+
+    await runBeats(opt.beats, mySession);
+    if(mySession !== session) return;
+
+    if(opt.special && opt.followup){
+      await wait(900);
+      if(mySession !== session) return;
+      await npcSay(opt.followup, { fast:true });
+    }
+
+    state.fear += g;
+    updateMood();
+
+    if(round.isFinal){
+      var brkNow = thresholds(FINAL_ROUND).brk;
+      if(opt.special){
+        finish(state.fear >= brkNow ? "interrupt" : "truth");
+      }else{
+        finish("plain");
+      }
+      return;
+    }
+
+    var t = thresholds(round.n);
+    if(!t.sealed && state.fear >= t.brk){
+      setHeadStatus("off");
+      await wait(600);
+      addSystem("对方已停止输入", "warn");
+      await wait(800);
+      finish("interrupt");
+      return;
+    }
+
+    state.round += 1;
+    save();
+    await wait(420);
+    if(mySession !== session) return;
+    beginRound();
+  }
+
+  /* ================= 结局 ================= */
+  var ENDINGS = {
+    truth: {
+      tag: "结局 · 完整口供",
+      title: "那四十分钟",
+      quote: "「我就在楼下。我看着那扇窗烧起来。她给我打电话，我按掉了。」",
+      body: "他把旧手机里的东西一件一件念给你听：和珊珊商量「那就不要离」的聊天，转给张德海的八万块钱，还有那句「我按你说的做了」。他承认那场火是他让保安放的，钱是他给的，那两通电话是他看着响完的。起火那晚他不在饭局，他在对面楼下站了四十分钟，看着妻子和女儿被烧死。她早就拟好了离婚协议，准备带孩子离开；而另一个女人已经怀孕，他等的是一个名分。三年里他封井、上香、做法事，不是为超度她们，是怕她们回来。",
+      epilogue: "你合上记录本时，那部旧手机的开机时间在你脑子里闪了一下：03:07。\n和今晚这场采访开始的时间，一模一样。"
+    },
+    plain: {
+      tag: "结局 · 平淡访谈",
+      title: "他没有再往下说",
+      quote: "「我能讲的都讲了。剩下的，说了也没人信。」",
+      body: "采访到此结束。你听完了一个人的叙述，却没有把最后那句话问出口。他把伤痛留给你，没有露出更深一层的破绽。真相被雾盖着，你只能带着一页写不满的记录离开。",
+      epilogue: "你整理录音时发现，有三段是空白，波形却是满的。"
+    },
+    interrupt: {
+      tag: "结局 · 采访中断",
+      title: "他不想再说了",
+      quote: "「你根本不是来听我说话的。」",
+      body: "你的提问压垮了他。对话框安静下来，很久没有新的消息。他不再回答，也不再解释。一部分秘密，你永远没有机会听到了。",
+      epilogue: "屏幕暗下去之前，你看见最后一行字缓慢地浮出来——\n「她们在等你了。」"
+    },
+    best: {
+      tag: "结局 · 最佳记者",
+      title: "勇敢，不惧，追逐真相",
+      quote: "「你问完了所有该问的。连我自己都快忘了的，你也翻出来了。」",
+      body: "你没有放过任何一处：他早年的会所、低价转走的股权、门口拦车的孩子、车库里的托付、八万块的转账、压在纸箱最底的旧手机、两通没接的电话、楼下站着的四十分钟、画里多出来的那个女人、封死的井、点了七盏灯的法事。还有那个不该存在的账号说过的三件事——怀孕、离婚协议、镇魂。每一件他都想过怎么解释，可你把它们摆在一起，他就再也拼不回当年那个痛哭的丈夫。他沉默了很久，才发出最后一句：「这些东西，我以为这辈子不会有人一起拿出来。」",
+      epilogue: "录音结束时，天已经亮了。你把二十九条记录重新排了一遍，没有一条是多余的。\n这座城市欠她们一个说法，你把它写了下来。"
+    }
+  };
+
+  function truthEnding(){
+    var tail = state.stranger === "accepted"
+      ? (state.strangerDone
+          ? "\n你再点开那个叫「晚」的账号时，屏幕只剩一行字：「信号原因中断：该好友可能不存在」。" 
+          : "\n那个叫「晚」的账号还在发消息。最后一条是：「明天，我们一起回家。」")
+      : "";
+    var e = {};
+    for(var k in ENDINGS.truth) e[k] = ENDINGS.truth[k];
+    e.epilogue += tail;
+    return e;
+  }
+
+  function finish(kind){
+    if(state.clues.length >= CLUE_LIB.length && (kind === "truth" || kind === "plain")){
+      kind = "best";
+    }
+    state.over = true;
+    busy = true;
+    save();
+    setHeadStatus("off");
+    hideOptions();
+    closeSheet();
+    menuEl.classList.remove("show");
+
+    var e = kind === "truth" ? truthEnding() : (ENDINGS[kind] || ENDINGS.plain);
+    $("endTag").textContent = e.tag;
+    $("endTitle").textContent = e.title;
+    $("endQuote").textContent = e.quote;
+    $("endBody").textContent = e.body;
+    $("endEpilogue").textContent = e.epilogue;
+    $("endStats").innerHTML = "第 " + state.round + " 轮 · 记录 " + state.clues.length +
+      " / " + CLUE_LIB.length + "（核心 " + coreCount() + " / " + CORE_CLUES.length + "）";
+
+    if(kind === "interrupt"){
+      quake();
+      flash(1);
+      SFX.sting();
+      setTimeout(function(){ screenEl.classList.add("breakdown"); }, 750);
+      setTimeout(function(){ endingEl.classList.add("show"); }, 1750);
+      sbTime.textContent = "——:——";
+    }else if(kind === "truth"){
+      sbTime.textContent = "03:07";
+      setTimeout(function(){
+        sbTime.classList.add("glitch");
+      }, 700);
+      setTimeout(function(){ endingEl.classList.add("show"); }, 900);
+    }else if(kind === "best"){
+      sbTime.textContent = "06:06";
+      setTimeout(function(){ endingEl.classList.add("show"); }, 1200);
+    }else{
+      sbTime.textContent = "——:——";
+      setTimeout(function(){ endingEl.classList.add("show"); }, 700);
+    }
+  }
+
+  /* ================= 开局 ================= */
+  function resetAll(){
+    session++;
+    state = { round:1, fear:0, clues:[], over:false, stranger:"", strangerUnread:0, strangerDone:false };
+    busy = false; typing = false;
+    lastTier = "calm";
+    replyHintShown = false;
+    screenEl.dataset.tier = "calm";
+    screenEl.classList.remove("breakdown");
+    screenEl.classList.remove("flicker");
+    Array.prototype.forEach.call(screenEl.querySelectorAll(".jump, .push"), function(el){ el.remove(); });
+    $("freq").classList.remove("show");
+    $("freq").setAttribute("aria-hidden", "true");
+    updateStrangerDot();
+    chatEl.innerHTML = "";
+    optionsEl.innerHTML = "";
+    headName.textContent = "老婆孩子在天堂";
+    setHeadStatus("on");
+    sbTime.textContent = "03:07";
+    clearSave();
+  }
+
+  function resumeInterview(){
+    pendingResume = false;
+    $("news").classList.remove("show");
+    introEl.classList.remove("show");
+    updateMood();
+    addTimeDivider("备忘录已恢复");
+    addSystem("上次对话停在 " + (ROUNDS[state.round - 1] ? ROUNDS[state.round - 1].clock : "--:--"));
+    var round = ROUNDS[state.round - 1];
+    if(round) sbTime.textContent = round.clock;
+    beginRound();
+  }
+
+  async function startInterview(){
+    var pre = state.clues.slice();
+    pendingResume = false;
+    $("news").classList.remove("show");
+    introEl.classList.remove("show");
+    endingEl.classList.remove("show");
+    resetAll();
+    interviewStarted = true;
+    state.clues = pre;
+    newsEvidence = [];
+    try{ sessionStorage.removeItem(NEWS_KEY); }catch(e){}
+    renderSheet();
+    var mySession = session;
+
+    await wait(380);
+    if(mySession !== session) return;
+
+    await npcSay(OPENING);
+    if(mySession !== session) return;
+
+    addSystem("对方已开启「仅聊天」");
+    await wait(460);
+    if(mySession !== session) return;
+    beginRound();
+  }
+
+  function syncNewsMarks(){
+    Array.prototype.forEach.call(document.querySelectorAll("#news .ev"), function(el){
+      if(state.clues.indexOf(el.getAttribute("data-ev")) > -1) el.classList.add("got");
+    });
+  }
+
+  function restart(){
+    closeSheet();
+    closeWxHome();
+    menuEl.classList.remove("show");
+    endingEl.classList.remove("show");
+    introEl.classList.remove("show");
+    $("news").classList.remove("show");
+    closeArticle();
+    interviewStarted = false;
+    pendingResume = false;
+    newsEvidence = [];
+    memoHintShown = false;
+    try{ sessionStorage.removeItem(NEWS_KEY); }catch(e){}
+    Array.prototype.forEach.call(document.querySelectorAll("#news .ev"), function(el){ el.classList.remove("got"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#article .ev"), function(el){ el.classList.remove("got"); });
+    var tip = $("introTip");
+    if(tip) tip.textContent = "收集得差不多了，再点「老婆孩子在天堂」的新好友，开始采访。他撑不住，对话就会断。";
+    resetAll();
+    state.clues = [];
+    renderSheet();
+    refreshRealClock();
+    $("news").classList.add("show");
+  }
+
+  /* ================= 事件 ================= */
+  $("newsMemo").addEventListener("click", openSheet);
+  $("wxMemo").addEventListener("click", openSheet);
+  $("wxLogMemo").addEventListener("click", openSheet);
+  Array.prototype.forEach.call(document.querySelectorAll("#news .ev"), function(el){
+    var name = el.getAttribute("data-ev");
+    el.addEventListener("click", function(){ collectNewsEvidence(name); });
+    el.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); collectNewsEvidence(name); }
+    });
+  });
+  $("newsNext").addEventListener("click", function(){
+    refreshRealClock();
+    $("news").classList.remove("show");
+    introEl.classList.add("show");
+  });
+  $("articleBack").addEventListener("click", closeArticle);
+  Array.prototype.forEach.call(document.querySelectorAll("#article .ev[data-artev]"), function(el){
+    var name = el.getAttribute("data-artev");
+    el.addEventListener("click", function(){
+      if(state.clues.indexOf(name) > -1){ toast("已在备忘录中"); return; }
+      collectClue(name);
+      el.classList.add("got");
+    });
+    el.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); }
+    });
+    if(state.clues.indexOf(name) > -1) el.classList.add("got");
+  });
+  $("startBtn").addEventListener("click", function(){
+    introEl.classList.remove("show");
+    openWxHome();
+  });
+  $("endRestart").addEventListener("click", restart);
+  $("endClues").addEventListener("click", openSheet);
+  $("freqAccept").addEventListener("click", function(){ SFX.click(); acceptStranger(false); });
+  $("freqDeny").addEventListener("click", function(){
+    SFX.sting();
+    this.disabled = true;
+    $("freqAccept").disabled = true;
+    quake();
+    flash(0.8);
+    flicker(600);
+    $("freqMsg").textContent = "你拒绝了她。";
+    $("freqMsg").classList.add("scare");
+    setTimeout(function(){
+      $("freqMsg").textContent = "「晚」已经是你的好友了。";
+    }, 1000);
+    setTimeout(function(){ acceptStranger(true); }, 1800);
+  });
+  $("sheetClose").addEventListener("click", closeSheet);
+  sheetMask.addEventListener("click", closeSheet);
+  $("menuBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    menuEl.classList.toggle("show");
+  });
+  $("menuRecords").addEventListener("click", openSheet);
+  $("menuRestart").addEventListener("click", function(){
+    menuEl.classList.remove("show");
+    if(window.confirm("重新开始？当前备忘录会被清空。")) restart();
+  });
+  document.addEventListener("click", function(e){
+    if(!menuEl.contains(e.target) && e.target.id !== "menuBtn") menuEl.classList.remove("show");
+  });
+  $("backBtn").addEventListener("click", function(){
+    if(state.over) return;
+    if(strangerLock){ toast("消息还在不断涌进来，退不出去"); return; }
+    openWxHome();
+  });
+  $("wxLogBack").addEventListener("click", function(){
+    if(strangerLock){
+      toast("消息还在不断涌进来，退不出去");
+      return;
+    }
+    $("wxLog").classList.remove("show");
+    $("wxLog").setAttribute("aria-hidden", "true");
+    $("wxHome").classList.add("show");
+    $("wxHome").setAttribute("aria-hidden", "false");
+    renderWxList();
+  });
+  $("inputFake").addEventListener("click", function(){
+    if(state.over) return;
+    toast("只能发送上面列出的内容");
+  });
+  chatEl.addEventListener("click", function(){
+    if(typing) skipTyping = true;
+  });
+
+  /* ---- 音效开关与音量 ---- */
+  (function initSoundUI(){
+    var btn = $("soundBtn"), pop = $("volPop"), muteBtn = $("muteBtn"), range = $("volRange"), val = $("volVal");
+    if(!btn || !pop) return;
+    function paint(){
+      var m = SFX.isMuted();
+      var iconOn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+      var iconOff = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.4L12 5.6v12.8L7.4 14.5H4z"/><path d="M16.2 9.6l4.8 4.8M21 9.6l-4.8 4.8"/></svg>';
+      btn.classList.toggle("muted", m);
+      btn.innerHTML = m ? iconOff : iconOn;
+      btn.setAttribute("aria-label", m ? "声音已静音" : "声音开启");
+      muteBtn.classList.toggle("on", m);
+      muteBtn.textContent = m ? "已静音" : "静音";
+      var v = Math.round(SFX.volume() * 100);
+      range.value = v; val.textContent = v;
+    }
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var open = pop.classList.toggle("show");
+      pop.setAttribute("aria-hidden", open ? "false" : "true");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      paint();
+    });
+    muteBtn.addEventListener("click", function(){ SFX.setMute(!SFX.isMuted()); paint(); });
+    range.addEventListener("input", function(){
+      SFX.setVol(parseInt(range.value, 10) / 100);
+      if(SFX.isMuted() && parseInt(range.value, 10) > 0) SFX.setMute(false);
+      val.textContent = range.value;
+      paint();
+    });
+    document.addEventListener("click", function(e){
+      if(!pop.contains(e.target) && e.target !== btn) pop.classList.remove("show");
+    });
+    paint();
+  })();
+
+  /* ================= 启动 ================= */
+  (function init(){
+    refreshRealClock();
+    (function preloadJumps(){
+      var seen = {};
+      ROUNDS.forEach(function(r){
+        (r.options || []).forEach(function(o){
+          (o.beats || []).forEach(function(b){
+            if(b.t === "jump" && b.src && !seen[b.src]){ seen[b.src] = 1; var im = new Image(); im.src = b.src; }
+          });
+        });
+      });
+    })();
+    try{
+      var rawEv = sessionStorage.getItem(NEWS_KEY);
+      if(rawEv) newsEvidence = JSON.parse(rawEv) || [];
+    }catch(e){ newsEvidence = []; }
+    if(newsEvidence.length) state.clues = newsEvidence.slice();
+    renderSheet();
+    var saved = loadSave();
+    if(saved){
+      newsEvidence = [];
+      try{ sessionStorage.removeItem(NEWS_KEY); }catch(e){}
+      interviewStarted = true;
+      pendingResume = true;
+      state.round = saved.round;
+      state.fear = saved.fear;
+      state.clues = saved.clues || [];
+      state.stranger = saved.stranger || "";
+      state.strangerUnread = saved.strangerUnread || 0;
+      state.strangerDone = !!saved.strangerDone;
+      renderSheet();
+      updateStrangerDot();
+      var tip = $("introTip");
+      if(tip) tip.textContent = "上次的采访还没结束。准备好之后，点「老婆孩子在天堂」，可以接着问下去。";
+    }
+    syncNewsMarks();
+  })();
+
+})();
+</script>
+
+
+</body></html>
