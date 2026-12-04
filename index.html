@@ -969,7 +969,7 @@
             <span class="news-tag">待发稿</span>
             <h1 class="news-h1">云顶火灾三年后：我重新核对了这些证据</h1>
             <div class="news-byline">记者（匿名）・2026-12-04・待发稿</div>
-            <p class="rp-hint">从备忘录里挑证据，填进报道的四个位置。点已放入的证据可以取回。四条都齐了，由你亲手发出这篇报道。</p>
+            <p class="rp-hint">从备忘录里挑证据，填进下面的位置。点已放入的证据可以取回。都齐了，由你亲手发出这篇报道。</p>
             <p class="rp-label">你的证据</p>
             <div class="rp-pool" id="rpPool"></div>
             <div class="rp-slots" id="rpSlots"></div>
@@ -2615,10 +2615,7 @@
     $("endEpilogue").textContent = e.epilogue;
     $("endStats").innerHTML = "第 " + state.round + " 轮 · 记录 " + state.clues.length +
       " / " + CLUE_LIB.length + "（核心 " + coreCount() + " / " + CORE_CLUES.length + "）";
-    var rpReady = RP_SLOTS.every(function(slot){
-      return state.clues.some(function(n){ return slot.accept.indexOf(n) > -1; });
-    });
-    $("endReport").style.display = rpReady ? "block" : "none";
+    $("endReport").style.display = "block";
 
     if(kind === "interrupt"){
       quake();
@@ -2677,12 +2674,16 @@
 
     var slots = $("rpSlots");
     slots.innerHTML = "";
+    var activeTotal = 0;
     RP_SLOTS.forEach(function(slot, i){
+      var has = state.clues.some(function(n){ return slot.accept.indexOf(n) > -1; });
+      if(!has) return;
+      activeTotal++;
       var d = document.createElement("div");
       d.className = "rp-slot" + (rpPicked[i] ? " filled" : "");
       var num = document.createElement("span");
       num.className = "rp-num";
-      num.textContent = "0" + (i + 1);
+      num.textContent = "0" + activeTotal;
       var body = document.createElement("span");
       if(rpPicked[i]){
         var b = document.createElement("b");
@@ -2697,10 +2698,18 @@
       d.appendChild(body);
       slots.appendChild(d);
     });
+    if(activeTotal === 0){
+      var none = document.createElement("div");
+      none.className = "rp-slot";
+      none.textContent = "证据不足：这一局没有可用于成稿的记录。";
+      slots.appendChild(none);
+    }
 
     var n = rpPicked.filter(function(x){ return x; }).length;
-    $("rpCount").textContent = "已放入 " + n + " / 4 条证据";
-    $("rpPublish").disabled = n !== 4;
+    $("rpCount").textContent = activeTotal
+      ? "已放入 " + n + " / " + activeTotal + " 条证据"
+      : "暂无可用于成稿的证据";
+    $("rpPublish").disabled = activeTotal === 0 || n !== activeTotal;
 
     var draft = $("rpDraft");
     draft.innerHTML = "";
@@ -2736,7 +2745,11 @@
     $("report").scrollTop = 0;
   }
   function publishReport(){
-    if(rpPicked.filter(function(x){ return x; }).length !== 4) return;
+    var filled = rpPicked.filter(function(x){ return x; }).length;
+    var activeTotal = RP_SLOTS.filter(function(slot){
+      return state.clues.some(function(n){ return slot.accept.indexOf(n) > -1; });
+    }).length;
+    if(activeTotal === 0 || filled !== activeTotal) return;
     var btn = $("rpPublish");
     btn.disabled = true;
     btn.textContent = "发送中…";
@@ -2747,6 +2760,7 @@
       lead.textContent = "2023年12月2日晚，云顶小区一住宅起火，母女二人遇难。警方认定系保安纵火，保安被判七年，两年后病死在看守所。案子结了，赔偿也执行了。可记录里有些东西，对不上。";
       body.appendChild(lead);
       RP_SLOTS.forEach(function(slot, i){
+        if(!rpPicked[i]) return;
         var p = document.createElement("p");
         var b = document.createElement("b");
         b.textContent = slot.label.split("：")[0] + "。";
