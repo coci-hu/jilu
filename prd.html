@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《记录》产品需求文档 · PRD</title>
+<style>
+  :root{
+    --ink:#1b1b1b;
+    --sub:#6b6b6b;
+    --line:#e6e6e6;
+    --paper:#ffffff;
+    --bg:#f6f6f4;
+    --accent:#b03a2e;
+    --accent-soft:#fbf3f1;
+    --serif:"Songti SC","Noto Serif SC",STSong,"SimSun",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-size:15px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;}
+  .side{position:sticky;top:32px;align-self:start;}
+  .side-title{font-size:11px;letter-spacing:.18em;color:#9a9a9a;margin:0 0 12px;}
+  .toc{list-style:none;margin:0;padding:0;border-left:1px solid var(--line);}
+  .toc li{margin:0;}
+  .toc a{
+    display:block;padding:5px 0 5px 12px;margin-left:-1px;border-left:2px solid transparent;
+    color:#555;text-decoration:none;font-size:12.5px;line-height:1.5;transition:.2s;
+  }
+  .toc a:hover{color:var(--accent);border-left-color:var(--accent);}
+  .doc{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:56px 60px 64px;box-shadow:0 18px 50px rgba(0,0,0,.05);min-width:0;
+  }
+  .kicker{font-size:10.5px;letter-spacing:.26em;color:var(--accent);margin-bottom:18px;}
+  h1{
+    font-family:var(--serif);font-size:40px;line-height:1.25;letter-spacing:.02em;
+    margin:0 0 8px;font-weight:700;
+  }
+  .doc-sub{font-size:16px;color:#444;margin:0 0 30px;}
+  .meta{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;
+    margin:0 0 8px;padding:18px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .meta dt{font-size:10px;letter-spacing:.1em;color:#9a9a9a;margin:0 0 3px;}
+  .meta dd{margin:0;font-size:12.5px;color:#333;line-height:1.5;}
+  .meta dd a{color:var(--accent);text-decoration:none;word-break:break-all;}
+  .note{
+    background:#fafafa;border-left:2px solid #d8d8d8;padding:10px 14px;margin:22px 0;
+    font-size:12.5px;color:#666;line-height:1.8;
+  }
+  h2{
+    font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.02em;
+    margin:52px 0 16px;padding-top:22px;border-top:1px solid var(--line);
+  }
+  h2 .no{color:var(--accent);font-family:var(--sans);font-size:13px;letter-spacing:.08em;margin-right:10px;vertical-align:2px;}
+  h3{font-size:15.5px;font-weight:600;margin:30px 0 10px;letter-spacing:.01em;}
+  h4{font-size:13.5px;font-weight:600;margin:20px 0 6px;color:#333;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 14px;padding-left:22px;}
+  li{margin:0 0 6px;}
+  b{font-weight:600;}
+  .lead{font-size:15px;color:#333;}
+  table{
+    width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:12.5px;line-height:1.7;
+    table-layout:fixed;
+  }
+  th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;text-align:left;word-break:break-word;}
+  th{background:#fafafa;font-weight:600;color:#444;font-size:11.5px;letter-spacing:.03em;}
+  td code,th code,p code,li code{
+    font-family:var(--mono);font-size:11.5px;background:#f4f4f4;border-radius:2px;
+    padding:1px 4px;color:#444;
+  }
+  .fr{
+    border:1px solid var(--line);border-radius:4px;padding:18px 20px 6px;margin:18px 0 22px;
+    background:#fff;
+  }
+  .fr-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+  .fr-id{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:#fff;background:var(--accent);
+    padding:2px 7px;border-radius:2px;
+  }
+  .fr-title{font-size:15px;font-weight:600;}
+  .fr dl{margin:0 0 10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;}
+  .fr dt{font-size:11.5px;color:#9a9a9a;letter-spacing:.04em;padding-top:2px;}
+  .fr dd{margin:0;font-size:13px;color:#333;line-height:1.8;}
+  .tag{
+    display:inline-block;font-size:10px;letter-spacing:.06em;padding:1px 7px;border-radius:2px;
+    border:1px solid #ddd;color:#777;background:#fafafa;margin-right:4px;
+  }
+  .tag.p0{border-color:#e0c0bb;color:var(--accent);background:var(--accent-soft);}
+  .callout{
+    border:1px solid #eadfd9;background:var(--accent-soft);border-radius:4px;
+    padding:12px 16px;margin:16px 0;font-size:13px;color:#5a3a34;line-height:1.85;
+  }
+  .callout b{color:var(--accent);}
+  .tiny{font-size:11.5px;color:#8a8a8a;line-height:1.75;}
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;color:#a0a0a0;letter-spacing:.04em;}
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr;gap:20px;padding:20px 12px 60px;}
+    .side{position:static;}
+    .toc{display:flex;flex-wrap:wrap;gap:2px;border-left:0;}
+    .toc a{border-left:0;border-bottom:2px solid transparent;margin:0;padding:4px 8px;}
+    .doc{padding:32px 22px 40px;}
+    h1{font-size:30px;}
+    .meta{grid-template-columns:repeat(2,minmax(0,1fr));}
+    table{display:block;overflow-x:auto;table-layout:auto;white-space:normal;}
+    .fr dl{grid-template-columns:1fr;}
+    .fr dt{padding-top:0;}
+    .fr dd{margin-bottom:8px;}
+  }
+  @media print{
+    body{background:#fff;}
+    .wrap{display:block;max-width:none;padding:0;}
+    .side{display:none;}
+    .doc{border:0;box-shadow:none;padding:0;}
+    h2{page-break-after:avoid;}
+    .fr{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <p class="side-title">CONTENTS</p>
+    <ul class="toc">
+      <li><a href="#s1">1 背景与目标</a></li>
+      <li><a href="#s2">2 产品契约</a></li>
+      <li><a href="#s3">3 范围</a></li>
+      <li><a href="#s4">4 角色与对象</a></li>
+      <li><a href="#s5">5 功能需求</a></li>
+      <li><a href="#s6">6 共享规则</a></li>
+      <li><a href="#s7">7 异常与边界</a></li>
+      <li><a href="#s8">8 未决问题</a></li>
+    </ul>
+  </aside>
+
+  <article class="doc">
+    <div class="kicker">PRODUCT REQUIREMENTS DOCUMENT</div>
+    <h1>《记录》</h1>
+    <p class="doc-sub">微信聊天式悬疑叙事 · 产品需求文档</p>
+
+    <dl class="meta">
+      <div><dt>版本</dt><dd>v1.0</dd></div>
+      <div><dt>日期</dt><dd>2026-12-07</dd></div>
+      <div><dt>状态</dt><dd>已实现并上线</dd></div>
+      <div><dt>平台</dt><dd>移动优先的静态网页</dd></div>
+      <div style="grid-column:1 / -1;"><dt>线上地址</dt><dd><a href="https://coci-hu.github.io/jilu/">https://coci-hu.github.io/jilu/</a></dd></div>
+      <div style="grid-column:1 / -1;"><dt>载体</dt><dd>单页应用；首页为虚构新闻页，主体验为模拟微信聊天</dd></div>
+    </dl>
+
+    <p class="note">本文档描述已上线的产品行为。未给出的业务数据、运营目标与合规结论统一标记为 <code>[TBD]</code>，不在此处臆造。</p>
+
+    <h2 id="s1"><span class="no">01</span>背景与目标</h2>
+    <p class="lead">玩家扮演一名匿名记者，通过模拟微信采访一名在火灾中失去妻女的当事人，在问话中收集证据，最终决定能否把真相写成一篇站得住的报道。</p>
+    <h3>观察与产品回应</h3>
+    <ul>
+      <li><b>台词偏长、推进偏快。</b>测试反馈“文字都太长”“页面跳得太快”，导致玩家来不及读完就进入下一轮。产品回应：整稿精简文案，并放慢逐字出现与消息间隔。</li>
+      <li><b>结局缺少收束动作。</b>原结局只展示结局卡，玩家“查到了真相”却没有交付感。产品回应：结局后开放报道拼版，由玩家亲手选出证据、发出报道。</li>
+      <li><b>一次问错就要重玩。</b>把对方问到破防会直接中断采访。产品回应：中断结局提供“回到上一次提问”，原位重选，不必从头再问。</li>
+    </ul>
+    <h3>可观察的目标结果</h3>
+    <ul>
+      <li>新玩家首次打开即可看到新闻首页，不需要外部说明就能进入微信并开始采访。</li>
+      <li>玩家能理解“尖锐提问会激怒对方”，并在中断后立即改问，采访继续推进。</li>
+      <li>玩家能凭已收集的证据完成一篇报道；证据不足时得到明确的退稿反馈，而不是无反馈地被卡住。</li>
+    </ul>
+
+    <h2 id="s2"><span class="no">02</span>产品契约</h2>
+    <table>
+      <colgroup><col style="width:110px"><col></colgroup>
+      <tr><th>项目</th><th>定义</th></tr>
+      <tr><td>主要用户</td><td>单人玩家，以“记者”身份进入故事，无账号体系。</td></tr>
+      <tr><td>使用场景</td><td>手机或桌面浏览器一次性体验一段约二十分钟的互动叙事。</td></tr>
+      <tr><td>触发</td><td>打开站点 → 阅读新闻首页 → 关闭新闻 → 进入微信 → 点开“老婆孩子在天堂”的会话。</td></tr>
+      <tr><td>核心任务</td><td>在 25 轮问答中选择提问方式，收集证据，维持对话不破裂，走到结局。</td></tr>
+      <tr><td>完成条件</td><td>触发任一结局；可选进入报道拼版，发出报道或被退稿。</td></tr>
+      <tr><td>信任边界</td><td>全篇为架空虚构；首页与报道页均标注“人物、地点、案件均与现实无关”。</td></tr>
+    </table>
+
+    <h2 id="s3"><span class="no">03</span>范围</h2>
+    <table>
+      <colgroup><col style="width:80px"><col></colgroup>
+      <tr><th>优先级</th><th>内容</th></tr>
+      <tr><td><span class="tag p0">P0</span></td><td>新闻首页与开场 → 进入微信 → 25 轮问答 → 证据收集与备忘录 → 结局判定 → 报道拼版与刊发／退稿 → 重新开始。</td></tr>
+      <tr><td><span class="tag">P1</span></td><td>旁支联系人会话、女鬼单次会话、恐怖演出与音效、自动存档与恢复、中断后回到上一次提问、恐怖演出可静音。</td></tr>
+      <tr><td><span class="tag">不做</span></td><td>账号与登录、联网存档、多人协作、付费、真实人物或真实案件改编、内容分享与社交传播。</td></tr>
+    </table>
+
+    <h2 id="s4"><span class="no">04</span>角色与对象</h2>
+    <h3>4.1 角色</h3>
+    <table>
+      <colgroup><col style="width:130px"><col></colgroup>
+      <tr><th>角色</th><th>职责与可见边界</th></tr>
+      <tr><td>玩家（记者）</td><td>唯一操作者。选择提问、点击证据、决定是否发出报道。</td></tr>
+      <tr><td>男主（受访者）</td><td>主会话对象。回复措辞随愤怒档位变化；愤怒破防则中断采访。</td></tr>
+      <tr><td>珊珊</td><td>男主的现任妻子，故事中的共谋者。以聊天记录、报道与旁证形式出现。</td></tr>
+      <tr><td>女鬼</td><td>旁支会话对象，仅可进入一次。提供三条关键线索，退出后不可再进。</td></tr>
+      <tr><td>旁证联系人</td><td>记者周敏、小区新保安、精神卫生中心管理员、家人等。提供背景证据，不影响主采访进度。</td></tr>
+    </table>
+
+    <h3>4.2 对象</h3>
+    <table>
+      <colgroup><col style="width:110px"><col style="width:190px"><col></colgroup>
+      <tr><th>对象</th><th>关键属性</th><th>说明</th></tr>
+      <tr><td>轮次 Round</td><td>序号、时间、标题、前置证据、3 个选项</td><td>共 25 轮。每轮先给证据或前提，再出选项。</td></tr>
+      <tr><td>证据 Clue</td><td>名称、类别（核心／旁支）、描述</td><td>共 29 条，唯一计数；核心 14 条。</td></tr>
+      <tr><td>愤怒值 Fear</td><td>当前值、档位（平静／紧绷／失控／破防）、每轮阈值</td><td>决定回复语气与是否中断采访。</td></tr>
+      <tr><td>备忘录</td><td>已收集证据列表</td><td>随时可查，是报道拼版的可选素材来源。</td></tr>
+      <tr><td>结局 Ending</td><td>类型、标题、引语、正文、尾声、统计</td><td>四类：完整口供、平淡访谈、采访中断、最佳记者。</td></tr>
+      <tr><td>报道 Report</td><td>类目槽位、所选证据、状态</td><td>状态：待发稿、已刊发、退稿。</td></tr>
+    </table>
+
+    <h3>4.3 生命周期</h3>
+    <table>
+      <colgroup><col style="width:110px"><col></colgroup>
+      <tr><th>对象</th><th>状态流转</th></tr>
+      <tr><td>采访</td><td>未开始 → 进行中 → 完成（完整口供／平淡访谈／最佳记者）或 中断（采访中断，可回退一次提问）</td></tr>
+      <tr><td>证据</td><td>未发现 → 已发现（唯一，不重复计数）</td></tr>
+      <tr><td>报道</td><td>未开启 → 待发稿（拼版中）→ 已刊发 或 退稿</td></tr>
+    </table>
+
+    <h2 id="s5"><span class="no">05</span>功能需求</h2>
+    <p class="tiny">每个需求按“触发 → 处理规则 → 结果与状态变化 → 边界”描述。跨模块共用的规则统一收敛在第 6 节。</p>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-01</span><span class="fr-title">新闻首页与开场</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>打开站点任意一次访问（含已有存档）。</dd>
+        <dt>规则</dt><dd>首屏必须是“航天市本地新闻”的火灾报道页，覆盖在聊天层之上，聊天层不可点击。新闻页中 4 处报道细节可点击存入备忘录。</dd>
+        <dt>结果</dt><dd>关闭新闻 → 显示说明页“先看看别人怎么说” → 玩家点击“进入微信” → 进入会话列表。</dd>
+        <dt>边界</dt><dd>刷新或再次访问仍先显示新闻页，不直接落入聊天；已收集的新闻证据不得因再次进入而覆盖已有进度。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-02</span><span class="fr-title">微信会话与采访入口</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>玩家进入微信会话列表。</dd>
+        <dt>规则</dt><dd>列表包含“老婆孩子在天堂”及旁支联系人。点开主会话开始第 1 轮；顶部状态栏显示“在线／对方正在输入…／已离线”。</dd>
+        <dt>结果</dt><dd>主会话按轮次推进；旁支会话可独立进出，不改变主采访轮次。</dd>
+        <dt>边界</dt><dd>快速切换会话不产生重复轮次；结局后主会话不再产生新问题。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-03</span><span class="fr-title">轮次推进与选项</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>上一轮回复播放完毕。</dd>
+        <dt>规则</dt><dd>每轮依次播放时间分隔、前置证据（文字／图片／系统提示），随后给出 3 个选项。选项分温和、常规、尖锐三类，对应不同愤怒增量。选择后先上屏玩家消息，对方按当前情绪档位回复，再结算愤怒值并进入下一轮。</dd>
+        <dt>结果</dt><dd>轮次递增并自动保存；选项面板在第 25 轮后不再出现。</dd>
+        <dt>边界</dt><dd>选项点击后立即隐藏，防止重复提交；核心终局问题需至少 4 条核心证据才解锁，未解锁时按钮置灰并提示“你还没有足够的记录，问不出口”。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-04</span><span class="fr-title">证据收集与备忘录</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>玩家点击聊天回复或新闻页中的黄色高亮证据。</dd>
+        <dt>规则</dt><dd>点击后写入备忘录，提示“已存入备忘录”；重复点击提示“已在备忘录中”。证据共 29 条，按名称唯一计数；同一证据可出现在多个位置，但只计一次。</dd>
+        <dt>结果</dt><dd>备忘录实时更新；核心证据达到 4 条后解锁终局质询。设计上一局内可集满 29 条。</dd>
+        <dt>边界</dt><dd>从新闻页进入不会覆盖既有证据；已获得证据的标记在恢复进度后仍然可见。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-05</span><span class="fr-title">愤怒值与采访中断</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>每次选择提问后按选项类型与轮次阈值累计愤怒值。</dd>
+        <dt>规则</dt><dd>愤怒值越过当前轮阈值时，对方停止输入、状态变为“已离线”，进入“采访中断”结局。中断结局额外提供“回到上一次提问”：还原该问题之前的轮次、愤怒值、证据、聊天记录与选项，供玩家改选温和问法。</dd>
+        <dt>结果</dt><dd>回退后采访从同一轮继续；“重新开始”则清空进度回到第 1 轮。</dd>
+        <dt>边界</dt><dd>终局轮的特殊选项同样可能触发中断；无可用快照时不显示回退按钮。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-06</span><span class="fr-title">旁支会话与女鬼</span><span class="tag">P1</span></div>
+      <dl>
+        <dt>触发</dt><dd>玩家在会话列表中进入旁支联系人，或接受女鬼的好友请求。</dd>
+        <dt>规则</dt><dd>旁支会话提供背景证据；女鬼会话仅可进入一次，退出后入口失效，不可再次进入。女鬼会话包含“怀孕／离婚协议／镇魂”三条关键线索，这些线索在别处也有获取路径，避免单点阻塞。</dd>
+        <dt>结果</dt><dd>所得证据进入同一份备忘录，可用于解锁终局与报道。</dd>
+        <dt>边界</dt><dd>女鬼会话退出即封闭，不提供二次确认；未进入女鬼仍可通过其他位置集齐证据。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-07</span><span class="fr-title">恐怖演出与音效</span><span class="tag">P1</span></div>
+      <dl>
+        <dt>触发</dt><dd>第 20、21 轮固定演出；特定回合的震屏、闪烁与音效。</dd>
+        <dt>规则</dt><dd>第 20、21 轮依次出现门后男孩、母亲、裂口笑女孩三张跳脸，配合震动、闪白与音效。全程提供静音与音量调节入口。</dd>
+        <dt>结果</dt><dd>演出不阻断选项与流程，结束后聊天继续。</dd>
+        <dt>边界</dt><dd>音效受浏览器自动播放限制，需玩家首次交互后才可播放；静音状态在本次会话内保持。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-08</span><span class="fr-title">结局判定</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>第 25 轮结束，或中途愤怒破防。</dd>
+        <dt>规则</dt><dd>按优先级判定：①集齐 29 条证据且原判定为完整口供或平淡访谈 → “最佳记者”；②终局选择特殊质询且未破防 → “完整口供”；③终局未选择特殊质询 → “平淡访谈”；④中途破防 → “采访中断”。</dd>
+        <dt>结果</dt><dd>展示结局标签、标题、引语、正文、尾声与统计（第几轮、证据数／29、核心证据数／14）。所有结局均显示“整理证据，亲手发出报道”。</dd>
+        <dt>边界</dt><dd>结局一经触发即停止产生新轮次；结局状态写入存档，刷新后仍停留在结局。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-09</span><span class="fr-title">报道拼版、刊发与退稿</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>玩家在任一结局点击“整理证据，亲手发出报道”。</dd>
+        <dt>规则</dt><dd>报道分四类：起因、交易、现场、隐情。页面只展示当前证据可覆盖的类目；点击证据填入对应槽位，点击已填入的证据可取回。所有展示类目填满后“发出报道”才可用。</dd>
+        <dt>结果</dt><dd>所用证据少于 3 条：进入退稿页（报头“未刊发”、标签“退稿”、标题“一份潦草的报道，没有人会相信”，正文写明“不合格的记者”，不出现“已刊发”）。证据达到 3 条及以上：进入已刊发页，标题固定为《云顶火灾三年：那四十分钟，和一场被安排的火》，导语点名遇难者与“保安张德海”，按类目生成正文段落，结尾为“真相属于勇敢而善良的人。”</dd>
+        <dt>边界</dt><dd>无任何可用证据时不可发布并给出提示；未发布前刷新会回到结局，不保留拼版进度；报道页提供“返回”与“重新开始”。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-10</span><span class="fr-title">存档与恢复</span><span class="tag">P1</span></div>
+      <dl>
+        <dt>触发</dt><dd>每次完成选择、进入结局或开始新一局。</dd>
+        <dt>规则</dt><dd>进度保存在本机浏览器；再次打开显示“备忘录已恢复”并从当前轮继续，已入结局则直接恢复结局。</dd>
+        <dt>结果</dt><dd>刷新、锁屏后返回不丢失轮次与证据。</dd>
+        <dt>边界</dt><dd>清除浏览器数据或更换设备即失去进度；不提供账号云同步；“重新开始”清空存档。</dd>
+      </dl>
+    </div>
+
+    <div class="fr">
+      <div class="fr-head"><span class="fr-id">FR-11</span><span class="fr-title">文案节奏与移动端适配</span><span class="tag p0">P0</span></div>
+      <dl>
+        <dt>触发</dt><dd>全部聊天内容与页面展示。</dd>
+        <dt>规则</dt><dd>单条回复以短句为主（目标不超过 55 字，尽量控制在 30 字上下），保留日期、金额、人名、地名与线索词。文字逐字出现，消息之间保留阅读间隔，长回复拆分为多段气泡发送。</dd>
+        <dt>结果</dt><dd>玩家在手机上无需反复回看即可读完一轮内容；桌面端居中呈现手机形态。</dd>
+        <dt>边界</dt><dd>不提供“跳过动画”；系统字体缺失时回退到无衬线字体，不影响可读性。</dd>
+      </dl>
+    </div>
+
+    <h2 id="s6"><span class="no">06</span>共享规则</h2>
+    <h3>6.1 证据唯一性</h3>
+    <p>所有证据按名称唯一。同一证据出现在新闻页、聊天回复、旁支会话等不同位置时，只记录一次；已记录的证据再次点击不重复计数，也不覆盖原有进度。</p>
+
+    <h3>6.2 结局判定优先级</h3>
+    <table>
+      <colgroup><col style="width:70px"><col style="width:240px"><col></colgroup>
+      <tr><th>顺序</th><th>条件</th><th>结局</th></tr>
+      <tr><td>1</td><td>证据 29／29，且原判定为完整口供或平淡访谈</td><td>最佳记者 · 勇敢，不惧，追逐真相</td></tr>
+      <tr><td>2</td><td>终局选择特殊质询，且愤怒值未达破防阈值</td><td>完整口供 · 那四十分钟</td></tr>
+      <tr><td>3</td><td>终局未选择特殊质询</td><td>平淡访谈 · 他没有再往下说</td></tr>
+      <tr><td>4</td><td>任一轮愤怒值达到破防阈值</td><td>采访中断 · 他不想再说了</td></tr>
+    </table>
+
+    <h3>6.3 报道判定</h3>
+    <table>
+      <colgroup><col style="width:200px"><col></colgroup>
+      <tr><th>条件</th><th>结果</th></tr>
+      <tr><td>可用类目未填满</td><td>“发出报道”不可用</td></tr>
+      <tr><td>已填证据少于 3 条</td><td>退稿：未刊发，提示“不合格的记者，写不出让人相信的报道”</td></tr>
+      <tr><td>已填证据 3 条及以上</td><td>刊发：生成完整报道，结尾“真相属于勇敢而善良的人。”</td></tr>
+    </table>
+    <div class="callout"><b>称谓规则：</b>报道正文不得用含糊的“他／她”指代关键人物，统一使用“男主人”“遇难的女主人”“保安张德海”“珊珊”，确保读者能分清受害者与加害者。</div>
+
+    <h3>6.4 事实口径</h3>
+    <table>
+      <colgroup><col style="width:180px"><col></colgroup>
+      <tr><th>项目</th><th>口径</th></tr>
+      <tr><td>火灾</td><td>2023 年 12 月 2 日晚，云顶小区住宅起火，母女遇难；12 月 3 日出现报道。</td></tr>
+      <tr><td>再婚</td><td>火灾一年后（2024 年）再婚。</td></tr>
+      <tr><td>当下</td><td>火灾三年之后（2026 年），采访发生在凌晨 03:07。</td></tr>
+      <tr><td>金额</td><td>起火前十二天，向保安张德海转账 8 万元，附言“治病”。</td></tr>
+      <tr><td>关键时长</td><td>起火当晚，男主人在对面楼下站了四十分钟。</td></tr>
+      <tr><td>其他固定事实</td><td>两通未接来电；山庙枯井锁链七圈；保安癌症晚期并被通知离岗。</td></tr>
+    </table>
+
+    <h2 id="s7"><span class="no">07</span>异常与边界</h2>
+    <table>
+      <colgroup><col style="width:190px"><col></colgroup>
+      <tr><th>场景</th><th>预期行为</th></tr>
+      <tr><td>首次加载或版本更新后仍显示旧内容</td><td>页面资源更新后需刷新生效；提示玩家强制刷新，不出现空白页。</td></tr>
+      <tr><td>图片加载失败</td><td>该图片位置留空并继续后续流程，不阻断选项与轮次推进。</td></tr>
+      <tr><td>浏览器限制自动播放</td><td>音效在玩家首次点击后启用；静音入口始终可见。</td></tr>
+      <tr><td>连续快速点击选项</td><td>第一次点击后立即隐藏选项面板，后续点击无效。</td></tr>
+      <tr><td>结局页刷新</td><td>恢复到同一结局；报道拼版未发出的进度不保留。</td></tr>
+      <tr><td>清理浏览器数据</td><td>进度丢失，回到第 1 轮，不给出错误提示。</td></tr>
+      <tr><td>中断后回退</td><td>还原到提问前的聊天与状态；回退只作用于最近一次提问。</td></tr>
+    </table>
+
+    <h2 id="s8"><span class="no">08</span>未决问题</h2>
+    <ul>
+      <li>体验目标数据（完成率、平均时长、各结局分布）<code>[TBD]</code>，当前没有可引用的统计口径。</li>
+      <li>是否需要英文版或分享卡片 <code>[TBD]</code>。</li>
+      <li>报道入口目前对所有结局开放，是否长期保持 <code>[TBD]</code>。</li>
+      <li>是否增加“减少动态效果”无障碍开关 <code>[TBD]</code>。</li>
+    </ul>
+
+    <footer>《记录》· 产品需求文档 v1.0 · 2026-12-07 · 本作人物、地点、案件均为架空虚构</footer>
+  </article>
+</div>
+</body>
+</html>
