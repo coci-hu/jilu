@@ -952,6 +952,7 @@
         <p class="ending-epilogue" id="endEpilogue"></p>
         <div class="ending-stats" id="endStats"></div>
         <button class="btn-primary" id="endReport" type="button" style="display:none;background:#8f2f22;margin-bottom:9px;">整理证据，亲手发出报道</button>
+        <button class="btn-primary" id="endRewind" type="button" style="display:none;background:#3f4a52;margin-bottom:9px;">回到上一次提问</button>
         <div class="ending-actions">
           <button class="btn-primary" id="endRestart">重新开始</button>
           <button class="btn-ghost" id="endClues">备忘录</button>
@@ -1129,6 +1130,7 @@
   ];
 
   var state = { round:1, fear:0, clues:[], over:false, stranger:"", strangerUnread:0, strangerDone:false };
+  var lastAskSnapshot = null;
   var newsEvidence = [], memoHintShown = false, replyHintShown = false, interviewStarted = false, pendingResume = false;
   var busy = false, typing = false, skipTyping = false, session = 0;
   var lastTier = "calm";
@@ -1490,7 +1492,7 @@
       return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     };
     var spanHTML = function(name){
-      return '<span class="ev reply-ev" role="button" tabindex="0">' + esc(name) + '</span>';
+      return '<span class="ev reply-ev" role="button" tabindex="0" data-clue="' + esc(name) + '">' + esc(name) + '</span>';
     };
     var full = bubble.textContent;
     if(names.length === 1){
@@ -1508,8 +1510,13 @@
       replyHintShown = true;
       addSystem("点击对话里的黄色标记，可以把关键信息存进备忘录", "note");
     }
-    Array.prototype.forEach.call(bubble.querySelectorAll(".reply-ev"), function(el){
-      var name = el.textContent;
+    bindReplyEvs(bubble);
+  }
+  function bindReplyEvs(root){
+    Array.prototype.forEach.call(root.querySelectorAll(".reply-ev"), function(el){
+      if(el.__evBound) return;
+      el.__evBound = true;
+      var name = el.getAttribute("data-clue") || el.textContent;
       if(state.clues.indexOf(name) > -1) el.classList.add("got");
       function take(e){
         if(e) e.stopPropagation();
@@ -2480,6 +2487,17 @@
     hideOptions();
     SFX.click();
 
+    lastAskSnapshot = {
+      round: state.round,
+      fear: state.fear,
+      clues: state.clues.slice(),
+      chatHTML: chatEl.innerHTML,
+      scrollTop: chatEl.scrollTop,
+      stranger: state.stranger,
+      strangerUnread: state.strangerUnread,
+      strangerDone: state.strangerDone
+    };
+
     var mySession = session;
     var round = ROUNDS[state.round - 1];
     addPlayerMsg(questionOf(round, opt));
@@ -2616,6 +2634,7 @@
     $("endStats").innerHTML = "第 " + state.round + " 轮 · 记录 " + state.clues.length +
       " / " + CLUE_LIB.length + "（核心 " + coreCount() + " / " + CORE_CLUES.length + "）";
     $("endReport").style.display = "block";
+    $("endRewind").style.display = (kind === "interrupt" && lastAskSnapshot) ? "block" : "none";
 
     if(kind === "interrupt"){
       quake();
@@ -2637,6 +2656,35 @@
       sbTime.textContent = "——:——";
       setTimeout(function(){ endingEl.classList.add("show"); }, 700);
     }
+  }
+
+  function rewindFromInterrupt(){
+    if(!lastAskSnapshot) return;
+    var snap = lastAskSnapshot;
+    lastAskSnapshot = null;
+    session++;
+    state = {
+      round: snap.round,
+      fear: snap.fear,
+      clues: snap.clues.slice(),
+      over: false,
+      stranger: snap.stranger,
+      strangerUnread: snap.strangerUnread,
+      strangerDone: snap.strangerDone
+    };
+    endingEl.classList.remove("show");
+    screenEl.classList.remove("breakdown");
+    $("report").classList.remove("show");
+    chatEl.innerHTML = snap.chatHTML;
+    bindReplyEvs(chatEl);
+    busy = false;
+    sbTime.textContent = ROUNDS[snap.round - 1].clock;
+    updateMood();
+    setHeadStatus("on");
+    save();
+    renderOptions();
+    chatEl.scrollTop = snap.scrollTop;
+    toast("回到上一次提问");
   }
 
   /* ================= 报道拼版 ================= */
@@ -2816,6 +2864,7 @@
   function resetAll(){
     session++;
     state = { round:1, fear:0, clues:[], over:false, stranger:"", strangerUnread:0, strangerDone:false };
+    lastAskSnapshot = null;
     busy = false; typing = false;
     lastTier = "calm";
     replyHintShown = false;
@@ -2937,6 +2986,7 @@
     openWxHome();
   });
   $("endRestart").addEventListener("click", restart);
+  $("endRewind").addEventListener("click", rewindFromInterrupt);
   $("endClues").addEventListener("click", openSheet);
   $("endReport").addEventListener("click", openReport);
   $("rpClose").addEventListener("click", function(){ $("report").classList.remove("show"); });
